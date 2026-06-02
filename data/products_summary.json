@@ -1,0 +1,91 @@
+{
+  "total_products": 5000,
+  "category_counts": {
+    "Beauty": 1000,
+    "Sports": 1000,
+    "Home": 1000,
+    "Fashion": 1000,
+    "Electronics": 1000
+  },
+  "price_ranges_by_category": {
+    "Beauty": {
+      "min": 7.49,
+      "max": 248.99,
+      "avg": 75.99
+    },
+    "Sports": {
+      "min": 9.0,
+      "max": 599.49,
+      "avg": 191.63
+    },
+    "Home": {
+      "min": 10.0,
+      "max": 897.49,
+      "avg": 271.7
+    },
+    "Fashion": {
+      "min": 7.49,
+      "max": 500.95,
+      "avg": 150.9
+    },
+    "Electronics": {
+      "min": 11.0,
+      "max": 1997.0,
+      "avg": 582.89
+    }
+  },
+  "top_50_brands": {
+    "Columbia": 90,
+    "Adidas": 90,
+    "Patagonia": 87,
+    "Puma": 87,
+    "Nike": 83,
+    "New Balance": 74,
+    "Reebok": 70,
+    "Philips": 67,
+    "Under Armour": 66,
+    "Panasonic": 54,
+    "The Ordinary": 53,
+    "Razer": 51,
+    "Sunday Riley": 50,
+    "Jabra": 50,
+    "Samsung": 50,
+    "JBL": 49,
+    "Gucci": 49,
+    "Urban Decay": 49,
+    "Drunk Elephant": 48,
+    "Vitamix": 48,
+    "Apple": 47,
+    "Purple": 47,
+    "All-Clad": 47,
+    "Kate Spade": 47,
+    "Rubbermaid": 46,
+    "Osprey": 46,
+    "The North Face": 46,
+    "Fossil": 46,
+    "La Roche-Posay": 45,
+    "Glow Recipe": 45,
+    "Zara": 45,
+    "MAC": 45,
+    "GoPro": 45,
+    "Parachute": 44,
+    "OXO": 44,
+    "Gaiam": 44,
+    "Black Diamond": 44,
+    "Too Faced": 44,
+    "e.l.f.": 43,
+    "CamelBak": 43,
+    "Fenty Beauty": 43,
+    "Wrangler": 43,
+    "Anker": 43,
+    "Keurig": 43,
+    "Tatcha": 42,
+    "NYX": 42,
+    "Dell": 42,
+    "Coach": 42,
+    "Calphalon": 42,
+    "Levi's": 42
+  },
+  "in_stock_count": 4413,
+  "out_of_stock_count": 587
+}

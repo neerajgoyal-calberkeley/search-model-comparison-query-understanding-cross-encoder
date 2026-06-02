@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coupang Search</title>
+  <style>
+    /* ── Reset & design tokens ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #2563EB;
+      --blue-dark:  #1D4ED8;
+      --blue-tint:  #EFF6FF;
+      --green:      #059669;
+      --amber:      #F59E0B;
+      --red:        #DC2626;
+
+      --gray-50:  #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-300: #CBD5E1;
+      --gray-400: #94A3B8;
+      --gray-500: #64748B;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-900: #0F172A;
+
+      --radius-sm: 6px;
+      --radius:    10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+      --shadow-lg: 0 10px 24px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ════════════════════════════════
+       HEADER
+    ════════════════════════════════ */
+    .site-header {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--blue);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .logo em { color: var(--gray-400); font-style: normal; font-weight: 400; font-size: 17px; }
+
+    /* Search bar */
+    .search-bar {
+      flex: 1;
+      max-width: 700px;
+      display: flex;
+      border: 2px solid var(--gray-300);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search-bar:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    .search-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 15px;
+      border: none;
+      outline: none;
+      color: var(--gray-900);
+      background: transparent;
+    }
+    .search-input::placeholder { color: var(--gray-400); }
+    .search-btn {
+      height: 42px;
+      padding: 0 20px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--blue-dark); }
+    .search-btn svg { width: 15px; height: 15px; }
+
+    /* Result count pill in header */
+    .header-count {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--gray-400);
+      white-space: nowrap;
+    }
+    .header-count b { color: var(--gray-700); }
+
+    /* ════════════════════════════════
+       FILTER BAR
+    ════════════════════════════════ */
+    .filter-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 69px;
+      z-index: 90;
+    }
+    .filter-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 9px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .fg { display: flex; align-items: center; gap: 7px; }
+
+    .fl {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--gray-400);
+      white-space: nowrap;
+    }
+
+    /* Shared control base */
+    .fc {
+      height: 33px;
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--gray-700);
+      background: #fff;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .fc:focus { border-color: var(--blue); }
+
+    /* Select */
+    .f-select {
+      padding: 0 26px 0 9px;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath fill='%2394A3B8' d='M0 0l5 7 5-7z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      cursor: pointer;
+      min-width: 150px;
+    }
+
+    /* Number inputs */
+    .f-num {
+      padding: 0 9px;
+      width: 82px;
+    }
+    .f-num::-webkit-outer-spin-button,
+    .f-num::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .dash { color: var(--gray-400); font-size: 12px; }
+
+    /* Rating slider */
+    .rating-wrap { display: flex; align-items: center; gap: 8px; }
+    #ratingSlider {
+      -webkit-appearance: none;
+      width: 106px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--blue) var(--fill, 0%), var(--gray-200) var(--fill, 0%));
+      outline: none;
+      cursor: pointer;
+    }
+    #ratingSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      background: var(--blue);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(37,99,235,.35);
+      cursor: pointer;
+    }
+    #ratingSlider::-moz-range-thumb {
+      width: 16px; height: 16px;
+      background: var(--blue);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .rating-lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--blue);
+      min-width: 34px;
+    }
+
+    /* Filter dividers */
+    .fdiv {
+      width: 1px; height: 26px;
+      background: var(--gray-200);
+      flex-shrink: 0;
+    }
+
+    /* Clear button */
+    .clear-btn {
+      margin-left: auto;
+      height: 33px;
+      padding: 0 12px;
+      background: none;
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+      white-space: nowrap;
+    }
+    .clear-btn:hover { border-color: var(--red); color: var(--red); background: #FEF2F2; }
+
+    /* ════════════════════════════════
+       MAIN
+    ════════════════════════════════ */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 24px 56px;
+    }
+
+    /* Results bar */
+    .results-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      min-height: 20px;
+    }
+    .results-summary {
+      font-size: 13.5px;
+      color: var(--gray-500);
+    }
+    .results-summary b { color: var(--gray-900); font-weight: 700; }
+    .results-summary i { font-style: normal; color: var(--gray-700); }
+    .results-time {
+      font-size: 12px;
+      color: var(--gray-400);
+    }
+
+    /* ════════════════════════════════
+       PRODUCT GRID
+    ════════════════════════════════ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(262px, 1fr));
+      gap: 15px;
+    }
+
+    /* ── Product card ── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      border-color: var(--gray-300);
+      transform: translateY(-3px);
+    }
+
+    /* Card header row: badge + rank */
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Category badge */
+    .cat-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .cat-Electronics { background: #DBEAFE; color: #1D4ED8; }
+    .cat-Fashion     { background: #F3E8FF; color: #7C3AED; }
+    .cat-Home        { background: #FEF3C7; color: #B45309; }
+    .cat-Sports      { background: #DCFCE7; color: #15803D; }
+    .cat-Beauty      { background: #FCE7F3; color: #BE185D; }
+
+    /* Rank tag */
+    .rank-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gray-300);
+    }
+
+    /* Name */
+    .card-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gray-900);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Brand · Subcategory */
+    .card-meta {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+    .card-meta .sep { color: var(--gray-300); margin: 0 3px; }
+
+    /* Stars */
+    .card-stars {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .star-row {
+      display: inline-flex;
+      gap: 1px;
+    }
+    .star-svg {
+      width: 13px; height: 13px;
+      display: inline-block;
+    }
+    .star-svg path { transition: fill .1s; }
+    .review-count { font-size: 11.5px; color: var(--gray-400); }
+
+    /* Tags */
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 1px;
+    }
+    .tag {
+      font-size: 10.5px;
+      padding: 2px 6px;
+      background: var(--gray-100);
+      color: var(--gray-500);
+      border-radius: 4px;
+    }
+
+    /* Footer: price + score */
+    .card-footer {
+      margin-top: auto;
+      padding-top: 11px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .card-price {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+    }
+    .score-block { text-align: right; }
+    .score-lbl {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--gray-400);
+    }
+    .score-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    /* Out-of-stock ribbon */
+    .oos {
+      position: absolute;
+      top: 12px; right: -28px;
+      background: var(--red);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: 3px 34px;
+      transform: rotate(35deg);
+    }
+
+    /* ════════════════════════════════
+       SKELETON LOADER
+    ════════════════════════════════ */
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(262px, 1fr));
+      gap: 15px;
+    }
+    .skel-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .skel {
+      border-radius: 4px;
+      background: linear-gradient(90deg,
+        var(--gray-100) 25%,
+        var(--gray-200) 50%,
+        var(--gray-100) 75%);
+      background-size: 300% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ════════════════════════════════
+       STATE BOXES (initial / empty / error)
+    ════════════════════════════════ */
+    .state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      text-align: center;
+      gap: 13px;
+    }
+    .state-icon { font-size: 50px; line-height: 1; }
+    .state-title { font-size: 21px; font-weight: 700; color: var(--gray-700); }
+    .state-body  { font-size: 14px; color: var(--gray-500); max-width: 380px; line-height: 1.65; }
+
+    /* Hint chips on initial state */
+    .hints { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .hint {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gray-300);
+      font-size: 13px;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: background .13s, border-color .13s, color .13s;
+    }
+    .hint:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Error code block */
+    code {
+      font-family: ui-monospace, "Cascadia Code", monospace;
+      background: var(--gray-100);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    /* ════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════ */
+    @media (max-width: 700px) {
+      .header-inner { padding: 11px 16px; }
+      .logo em { display: none; }
+      .header-count { display: none; }
+      .filter-inner { padding: 9px 16px; }
+      .fdiv { display: none; }
+      main { padding: 16px 16px 48px; }
+      .clear-btn { margin-left: 0; }
+    }
+    @media (max-width: 460px) {
+      .search-btn span { display: none; }
+      .search-btn { padding: 0 14px; }
+    }
+
+    /* ── Shared nav ── */
+    .site-nav {
+      position: sticky; top: 0; z-index: 500;
+      height: 46px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(248,250,252,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 700; color: #0F172A;
+      text-decoration: none; letter-spacing: -.3px;
+    }
+    .nav-logo-icon {
+      width: 24px; height: 24px; background: #2563EB; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; color: #64748B;
+      text-decoration: none; padding: 5px 12px; border-radius: 6px;
+      transition: color .15s, background .15s;
+    }
+    .nav-links a:hover { color: #0F172A; background: #F1F5F9; }
+    .nav-links a.active { color: #2563EB; background: #EFF6FF; }
+    /* push the existing filter-bar top offset down */
+    .filter-bar { top: 115px; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SHARED NAV
+════════════════════════════════ -->
+<nav class="site-nav">
+  <a class="nav-logo" href="../landing/index.html">
+    <div class="nav-logo-icon">⚡</div>
+    CoupangSearch
+  </a>
+  <div class="nav-links">
+    <a href="../search-ui/index.html" class="active">Search UI</a>
+    <a href="../inspector-ui/index.html">Inspector</a>
+    <a href="../landing/index.html">About</a>
+  </div>
+</nav>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">Coupang<em>Search</em></a>
+
+    <form class="search-bar" id="searchForm" role="search">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Search 5,000 products…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search products"
+      />
+      <button class="search-btn" type="submit" aria-label="Search">
+        <!-- magnifier icon -->
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="18" y2="18"/>
+        </svg>
+        <span>Search</span>
+      </button>
+    </form>
+
+    <div class="header-count" id="headerCount" aria-live="polite"></div>
+  </div>
+</header>
+
+<!-- ══════════════════ FILTER BAR ══════════════════ -->
+<div class="filter-bar" role="complementary" aria-label="Search filters">
+  <div class="filter-inner">
+
+    <div class="fg">
+      <span class="fl">Category</span>
+      <select class="fc f-select" id="catFilter" aria-label="Filter by category">
+        <option value="">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Home">Home</option>
+        <option value="Sports">Sports</option>
+        <option value="Beauty">Beauty</option>
+      </select>
+    </div>
+
+    <div class="fdiv"></div>
+
+    <div class="fg">
+      <span class="fl">Price</span>
+      <input class="fc f-num" id="minPrice" type="number" placeholder="$ Min" min="0" aria-label="Min price" />
+      <span class="dash">–</span>
+      <input class="fc f-num" id="maxPrice" type="number" placeholder="$ Max" min="0" aria-label="Max price" />
+    </div>
+
+    <div class="fdiv"></div>
+
+    <div class="fg">
+      <span class="fl">Min rating</span>
+      <div class="rating-wrap">
+        <input type="range" id="ratingSlider" min="0" max="5" step="0.5" value="0" aria-label="Minimum rating" />
+        <span class="rating-lbl" id="ratingLbl">Any</span>
+      </div>
+    </div>
+
+    <button class="clear-btn" id="clearBtn" type="button">Clear filters</button>
+
+  </div>
+</div>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main id="main">
+  <div class="results-bar" id="resultsBar" hidden>
+    <div class="results-summary" id="resultsSummary" aria-live="polite"></div>
+    <div class="results-time" id="resultsTime"></div>
+  </div>
+  <div id="stage"></div>
+</main>
+
+<script>
+'use strict';
+
+/* ──────────────────────────────────────────
+   Config
+────────────────────────────────────────── */
+const API   = 'http://localhost:8000';
+const LIMIT = 60;
+
+/* ──────────────────────────────────────────
+   DOM
+────────────────────────────────────────── */
+const searchForm    = document.getElementById('searchForm');
+const searchInput   = document.getElementById('searchInput');
+const catFilter     = document.getElementById('catFilter');
+const minPriceEl    = document.getElementById('minPrice');
+const maxPriceEl    = document.getElementById('maxPrice');
+const ratingSlider  = document.getElementById('ratingSlider');
+const ratingLbl     = document.getElementById('ratingLbl');
+const clearBtn      = document.getElementById('clearBtn');
+const stage         = document.getElementById('stage');
+const resultsBar    = document.getElementById('resultsBar');
+const resultsSummary= document.getElementById('resultsSummary');
+const resultsTime   = document.getElementById('resultsTime');
+const headerCount   = document.getElementById('headerCount');
+
+/* ──────────────────────────────────────────
+   Rating slider: live gradient fill
+────────────────────────────────────────── */
+function syncSlider() {
+  const v   = parseFloat(ratingSlider.value);
+  const pct = (v / 5 * 100).toFixed(1) + '%';
+  ratingSlider.style.setProperty('--fill', pct);
+  ratingLbl.textContent = v === 0 ? 'Any' : v.toFixed(1) + ' ★';
+}
+syncSlider();
+
+/* ──────────────────────────────────────────
+   Star rendering (inline SVG per star)
+────────────────────────────────────────── */
+function starIcon(fill) {
+  // fill: 1 = full amber, 0.5 = half, 0 = empty gray
+  const amber = '#F59E0B', gray = '#E2E8F0';
+  const full  = fill >= 1 ? amber : gray;
+  const half  = fill >= 0.5 && fill < 1;
+  const id    = 'h' + Math.random().toString(36).slice(2);
+
+  if (half) {
+    return `<svg class="star-svg" viewBox="0 0 16 16">
+      <defs>
+        <linearGradient id="${id}">
+          <stop offset="50%" stop-color="${amber}"/>
+          <stop offset="50%" stop-color="${gray}"/>
+        </linearGradient>
+      </defs>
+      <polygon points="8,1.5 10,6 15,6.5 11.5,10 12.5,15 8,12.5 3.5,15 4.5,10 1,6.5 6,6"
+               fill="url(#${id})"/>
+    </svg>`;
+  }
+  return `<svg class="star-svg" viewBox="0 0 16 16">
+    <polygon points="8,1.5 10,6 15,6.5 11.5,10 12.5,15 8,12.5 3.5,15 4.5,10 1,6.5 6,6"
+             fill="${full}"/>
+  </svg>`;
+}
+
+function renderStars(rating) {
+  let html = '<span class="star-row" aria-hidden="true">';
+  for (let i = 1; i <= 5; i++) {
+    const diff = rating - (i - 1);
+    html += starIcon(Math.max(0, Math.min(1, diff)));
+  }
+  return html + '</span>';
+}
+
+/* ──────────────────────────────────────────
+   Formatters
+────────────────────────────────────────── */
+function fmtPrice(n) {
+  return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fmtNum(n) {
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+  return n.toString();
+}
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function catCls(cat) { return 'cat-' + (cat || '').replace(/\W/g, ''); }
+
+/* ──────────────────────────────────────────
+   Build API URL
+────────────────────────────────────────── */
+function buildURL(q) {
+  const p = new URLSearchParams({ q, limit: LIMIT });
+  if (catFilter.value)       p.set('category',   catFilter.value);
+  if (minPriceEl.value)      p.set('min_price',   minPriceEl.value);
+  if (maxPriceEl.value)      p.set('max_price',   maxPriceEl.value);
+  const rat = parseFloat(ratingSlider.value);
+  if (rat > 0)               p.set('min_rating',  rat);
+  return `${API}/search?${p}`;
+}
+
+/* ──────────────────────────────────────────
+   Render: skeleton
+────────────────────────────────────────── */
+function showLoading() {
+  resultsBar.hidden = true;
+  headerCount.innerHTML = '';
+  const cards = Array.from({ length: 9 }, (_, i) => `
+    <div class="skel-card">
+      <div class="skel" style="height:15px;width:${45 + (i % 3) * 12}%"></div>
+      <div class="skel" style="height:13px;width:${75 + (i % 2) * 10}%"></div>
+      <div class="skel" style="height:13px;width:55%"></div>
+      <div class="skel" style="height:12px;width:38%"></div>
+      <div style="margin-top:6px">
+        <div class="skel" style="height:20px;width:42%"></div>
+      </div>
+    </div>`).join('');
+  stage.innerHTML = `<div class="skeleton-grid">${cards}</div>`;
+}
+
+/* ──────────────────────────────────────────
+   Render: initial prompt
+────────────────────────────────────────── */
+const HINTS = [
+  'wireless headphones', 'yoga mat', 'face serum',
+  'running shoes', 'air fryer', 'gaming mouse',
+  '4K monitor', 'leather handbag'
+];
+
+function showInitial() {
+  resultsBar.hidden = true;
+  headerCount.innerHTML = '';
+  const chips = HINTS.map(h =>
+    `<span class="hint" role="button" tabindex="0" data-q="${esc(h)}">${esc(h)}</span>`
+  ).join('');
+  stage.innerHTML = `
+    <div class="state">
+      <div class="state-icon">🛍️</div>
+      <div class="state-title">Search 5,000 products</div>
+      <div class="state-body">Ranked by weighted BM25 across name, tags, description, subcategory, and brand.</div>
+      <div class="hints">${chips}</div>
+    </div>`;
+
+  stage.querySelectorAll('.hint').forEach(chip => {
+    const go = () => { searchInput.value = chip.dataset.q; doSearch(true); };
+    chip.addEventListener('click', go);
+    chip.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && go());
+  });
+}
+
+/* ──────────────────────────────────────────
+   Render: error
+────────────────────────────────────────── */
+function showError(msg) {
+  resultsBar.hidden = true;
+  headerCount.innerHTML = '';
+  stage.innerHTML = `
+    <div class="state">
+      <div class="state-icon">⚠️</div>
+      <div class="state-title">Backend unreachable</div>
+      <div class="state-body">
+        ${esc(msg)}<br><br>
+        Start the server with:<br>
+        <code>uvicorn backend.server:app --port 8000</code>
+      </div>
+    </div>`;
+}
+
+/* ──────────────────────────────────────────
+   Render: empty
+────────────────────────────────────────── */
+function showEmpty(q) {
+  resultsBar.hidden = false;
+  resultsSummary.innerHTML = `<b>0 results</b> for "<i>${esc(q)}</i>"`;
+  resultsTime.textContent = '';
+  headerCount.innerHTML = '';
+  stage.innerHTML = `
+    <div class="state">
+      <div class="state-icon">🕳️</div>
+      <div class="state-title">No results found</div>
+      <div class="state-body">Try different keywords or remove some filters.</div>
+    </div>`;
+}
+
+/* ──────────────────────────────────────────
+   Render: product card
+────────────────────────────────────────── */
+function renderCard(p) {
+  const oos      = p.in_stock ? '' : '<div class="oos" aria-label="Out of stock">Out of stock</div>';
+  const stars    = renderStars(p.rating);
+  const tagsHtml = (p.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+
+  return `<article class="card" aria-label="${esc(p.name)}">
+    ${oos}
+    <div class="card-top">
+      <span class="cat-badge ${catCls(p.category)}">${esc(p.category)}</span>
+      <span class="rank-tag" aria-label="Rank ${p.rank}">#${p.rank}</span>
+    </div>
+    <div class="card-name" title="${esc(p.name)}">${esc(p.name)}</div>
+    <div class="card-meta">
+      ${esc(p.brand)}<span class="sep">·</span>${esc(p.subcategory)}
+    </div>
+    <div class="card-stars">
+      ${stars}
+      <span class="review-count">${p.rating.toFixed(1)} (${fmtNum(p.review_count || 0)})</span>
+    </div>
+    ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+    <div class="card-footer">
+      <div class="card-price">${fmtPrice(p.price)}</div>
+      <div class="score-block">
+        <span class="score-lbl">BM25 score</span>
+        <span class="score-val">${p.score.toFixed(2)}</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ──────────────────────────────────────────
+   Render: results
+────────────────────────────────────────── */
+function showResults(data, q) {
+  const { total, results, took_ms } = data;
+
+  resultsBar.hidden = false;
+  const note = results.length < total ? ` — showing top ${results.length}` : '';
+  resultsSummary.innerHTML = `<b>${total.toLocaleString()} result${total !== 1 ? 's' : ''}</b>${note} for "<i>${esc(q)}</i>"`;
+  resultsTime.textContent  = `${took_ms} ms`;
+  headerCount.innerHTML    = `<b>${total.toLocaleString()}</b> results`;
+
+  if (!results.length) { showEmpty(q); return; }
+  stage.innerHTML = `<div class="grid">${results.map(renderCard).join('')}</div>`;
+}
+
+/* ──────────────────────────────────────────
+   Core fetch logic
+────────────────────────────────────────── */
+let debounce   = null;
+let lastQuery  = '';   // stale-response guard
+
+async function doSearch(immediate = false) {
+  const q = searchInput.value.trim();
+  if (!q) { showInitial(); return; }
+
+  lastQuery = q;
+  showLoading();
+
+  try {
+    const res  = await fetch(buildURL(q));
+    if (!res.ok) throw new Error(`HTTP ${res.status} – ${res.statusText}`);
+    const data = await res.json();
+    // Drop response if user has already typed something different
+    if (searchInput.value.trim() !== lastQuery) return;
+    showResults(data, q);
+  } catch (err) {
+    if (searchInput.value.trim() === lastQuery) showError(err.message);
+  }
+}
+
+function schedule() {
+  clearTimeout(debounce);
+  debounce = setTimeout(doSearch, 280);
+}
+
+/* ──────────────────────────────────────────
+   Events
+────────────────────────────────────────── */
+searchForm.addEventListener('submit', e => {
+  e.preventDefault();
+  clearTimeout(debounce);
+  doSearch(true);
+});
+
+searchInput.addEventListener('input', schedule);
+
+[catFilter, minPriceEl, maxPriceEl].forEach(el =>
+  el.addEventListener('change', () => { clearTimeout(debounce); doSearch(true); })
+);
+
+ratingSlider.addEventListener('input', () => { syncSlider(); schedule(); });
+
+clearBtn.addEventListener('click', () => {
+  catFilter.value   = '';
+  minPriceEl.value  = '';
+  maxPriceEl.value  = '';
+  ratingSlider.value = '0';
+  syncSlider();
+  if (searchInput.value.trim()) doSearch(true);
+});
+
+/* ──────────────────────────────────────────
+   Init
+────────────────────────────────────────── */
+showInitial();
+</script>
+</body>
+</html>

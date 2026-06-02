@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *)",
+      "Bash(pip3 install *)",
+      "Bash(echo \"Server PID: $!\")",
+      "Bash(curl -s \"http://localhost:8000/search?q=headphones&limit=2\")",
+      "Bash(curl -s \"http://localhost:8000/search?q=headphones&limit=1\")"
+    ]
+  }
+}

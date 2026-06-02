@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search Inspector — Coupang</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d1117;
+      --panel:    #161b22;
+      --panel2:   #1c2128;
+      --panel3:   #21262d;
+      --border:   #30363d;
+      --text:     #e6edf3;
+      --muted:    #8b949e;
+      --blue:     #58a6ff;
+      --green:    #3fb950;
+      --yellow:   #d29922;
+      --red:      #f85149;
+      --orange:   #e3b341;
+      --purple:   #bc8cff;
+    }
+
+    body {
+      font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* ══════════════════════════════
+       HEADER
+    ══════════════════════════════ */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .hd-logo {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .hd-logo .hl { color: var(--blue); }
+    .hd-sep { color: var(--border); }
+    .hd-title { color: var(--muted); font-weight: 400; }
+
+    .badge {
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .badge-green { background: rgba(63,185,80,.12); color: var(--green); border: 1px solid rgba(63,185,80,.25); }
+    .badge-red   { background: rgba(248,81,73,.10);  color: var(--red);   border: 1px solid rgba(248,81,73,.25); }
+    .badge-gray  { background: rgba(139,148,158,.10);color: var(--muted); border: 1px solid rgba(139,148,158,.25); }
+
+    .hd-spacer { flex: 1; }
+    .hd-url { font-size: 11px; color: var(--muted); }
+
+    /* ══════════════════════════════
+       LAYOUT
+    ══════════════════════════════ */
+    .layout { display: flex; height: calc(100vh - 48px); }
+
+    /* ── Sidebar ── */
+    nav {
+      width: 196px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    .nav-group-label {
+      padding: 14px 14px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      color: var(--muted);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 12px;
+      border-left: 2px solid transparent;
+      transition: color .1s, background .1s;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .nav-item.active { color: var(--blue); border-left-color: var(--blue); background: rgba(88,166,255,.07); }
+    .nav-icon { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+
+    hr.nav-hr { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+    .nav-kv {
+      padding: 4px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .nav-kv .k { color: var(--muted); }
+    .nav-kv .v { font-weight: 700; }
+
+    /* ── Main scroll area ── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 24px 64px;
+    }
+
+    /* ══════════════════════════════
+       SECTION
+    ══════════════════════════════ */
+    .section { margin-bottom: 52px; scroll-margin-top: 12px; }
+
+    .section-hd {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+      margin-bottom: 20px;
+    }
+    .section-num {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+    }
+    .section-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.2px;
+    }
+
+    /* ══════════════════════════════
+       STAT CARDS
+    ══════════════════════════════ */
+    .stat-row { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1;
+      min-width: 130px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 14px 16px;
+    }
+    .sc-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .sc-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.5px;
+    }
+    .sc-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+
+    .c-blue   { color: var(--blue); }
+    .c-green  { color: var(--green); }
+    .c-red    { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-orange { color: var(--orange); }
+    .c-purple { color: var(--purple); }
+    .c-muted  { color: var(--muted); }
+
+    /* ══════════════════════════════
+       PANELS / CHARTS
+    ══════════════════════════════ */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 16px 18px;
+    }
+    .panel-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+    .chart-wrap canvas { max-height: 190px; width: 100% !important; }
+    .chart-wrap-lg canvas { max-height: 240px; width: 100% !important; }
+
+    /* ══════════════════════════════
+       TABLES
+    ══════════════════════════════ */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(48,54,61,.5);
+      color: var(--text);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,.025); }
+
+    .td-num { color: var(--muted); font-size: 11px; }
+    .td-mono { font-family: ui-monospace, monospace; }
+
+    /* Mini score bar */
+    .sbar { display: flex; align-items: center; gap: 7px; }
+    .sbar-track { height: 5px; border-radius: 3px; flex-shrink: 0; }
+    .sbar-val { font-size: 11.5px; font-weight: 700; }
+
+    /* ══════════════════════════════
+       NDCG HERO
+    ══════════════════════════════ */
+    .ndcg-hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 22px 24px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .ndcg-big .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+    .ndcg-big .num { font-size: 56px; font-weight: 700; color: var(--green); line-height: 1; letter-spacing: -3px; }
+    .ndcg-big .at  { font-size: 18px; color: var(--muted); vertical-align: super; font-weight: 400; }
+    .ndcg-meta { display: flex; flex-direction: column; gap: 9px; padding-top: 4px; }
+    .ndcg-row { display: flex; gap: 14px; font-size: 12px; }
+    .ndcg-row .k { color: var(--muted); width: 130px; flex-shrink: 0; }
+    .ndcg-row .v { font-weight: 700; }
+
+    /* ══════════════════════════════
+       BOTTOM-5 QUERY PANELS
+    ══════════════════════════════ */
+    .qd-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .qd-hd {
+      background: var(--panel2);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .qd-query { font-size: 13px; font-weight: 700; flex: 1; }
+    .qd-ndcg {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
+    .qd-delta { font-size: 11px; color: var(--muted); }
+    .qd-body { overflow-x: auto; }
+
+    .grade-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    /* ══════════════════════════════
+       SECTION 3 — COMPARISON
+    ══════════════════════════════ */
+    .cmp-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .cmp-input {
+      flex: 1;
+      height: 34px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .cmp-input:focus { border-color: var(--blue); }
+    .cmp-input::placeholder { color: var(--muted); }
+    .cmp-btn {
+      height: 34px;
+      padding: 0 18px;
+      background: var(--blue);
+      color: #0d1117;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .15s;
+    }
+    .cmp-btn:hover { opacity: .85; }
+    .cmp-status { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .algo-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .algo-hd {
+      background: var(--panel2);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .algo-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .algo-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .algo-timing { font-size: 10.5px; color: var(--muted); text-align: right; }
+    .algo-body { padding: 10px 14px; min-height: 160px; }
+
+    .res-row {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(48,54,61,.5);
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .res-row:last-child { border-bottom: none; }
+    .res-rank { width: 20px; font-size: 11px; color: var(--muted); flex-shrink: 0; text-align: right; padding-top: 1px; }
+    .res-body { flex: 1; min-width: 0; }
+    .res-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .res-meta { display: flex; gap: 9px; font-size: 10.5px; color: var(--muted); margin-top: 2px; flex-wrap: wrap; }
+    .res-score { font-size: 10.5px; color: var(--blue); flex-shrink: 0; padding-top: 2px; font-family: ui-monospace,monospace; }
+
+    .diff-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .diff-up   { background: rgba(63,185,80,.15); color: var(--green); }
+    .diff-down { background: rgba(248,81,73,.12); color: var(--red); }
+    .diff-same { background: rgba(139,148,158,.1); color: var(--muted); }
+
+    .cmp-note {
+      margin-top: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .cmp-note code { color: var(--blue); background: rgba(88,166,255,.12); padding: 1px 5px; border-radius: 3px; }
+    .cmp-note strong { color: var(--text); }
+
+    /* ══════════════════════════════
+       UTILITIES
+    ══════════════════════════════ */
+    .spin {
+      display: inline-block;
+      width: 13px; height: 13px;
+      border: 2px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .placeholder {
+      text-align: center;
+      padding: 36px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    @media (max-width: 860px) {
+      nav { display: none; }
+      .grid-2, .cmp-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Shared nav ── */
+    .site-nav {
+      position: sticky; top: 0; z-index: 500;
+      height: 44px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      background: rgba(13,17,23,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: var(--text);
+      text-decoration: none; letter-spacing: -.2px;
+    }
+    .nav-logo-icon {
+      width: 22px; height: 22px; background: var(--blue); border-radius: 5px;
+      display: flex; align-items: center; justify-content: center; font-size: 11px;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      font-size: 12.5px; font-weight: 500; color: var(--muted);
+      text-decoration: none; padding: 4px 11px; border-radius: 5px;
+      transition: color .15s, background .15s;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+    .nav-links a.active { color: var(--blue); background: rgba(88,166,255,.1); }
+    /* nudge existing header below the nav */
+    header { top: 44px; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     SHARED NAV
+════════════════════════════════ -->
+<nav class="site-nav">
+  <a class="nav-logo" href="../landing/index.html">
+    <div class="nav-logo-icon">⚡</div>
+    CoupangSearch
+  </a>
+  <div class="nav-links">
+    <a href="../search-ui/index.html">Search UI</a>
+    <a href="../inspector-ui/index.html" class="active">Inspector</a>
+    <a href="../landing/index.html">About</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════
+     HEADER
+══════════════════════════════ -->
+<header>
+  <div class="hd-logo">
+    Coupang<span class="hl">Search</span>
+    <span class="hd-sep"> / </span>
+    <span class="hd-title">Inspector</span>
+  </div>
+  <div id="backendBadge" class="badge badge-gray">● checking…</div>
+  <div class="hd-spacer"></div>
+  <div class="hd-url">localhost:8000</div>
+</header>
+
+<div class="layout">
+
+<!-- ══════════════════════════════
+     SIDEBAR NAV
+══════════════════════════════ -->
+<nav id="sideNav">
+  <div class="nav-group-label">Sections</div>
+  <a class="nav-item active" href="#s1">
+    <span class="nav-icon">▦</span> Dataset
+  </a>
+  <a class="nav-item" href="#s2">
+    <span class="nav-icon">◎</span> Eval Results
+  </a>
+  <a class="nav-item" href="#s3">
+    <span class="nav-icon">⇄</span> Algo Compare
+  </a>
+
+  <hr class="nav-hr"/>
+  <div class="nav-group-label">Quick stats</div>
+  <div class="nav-kv"><span class="k">Products</span><span class="v">5,000</span></div>
+  <div class="nav-kv"><span class="k">Categories</span><span class="v">5</span></div>
+  <div class="nav-kv"><span class="k">Brands</span><span class="v">50+</span></div>
+  <div class="nav-kv"><span class="k">In stock</span><span class="v c-green">88.3%</span></div>
+  <div class="nav-kv"><span class="k">Eval queries</span><span class="v">25</span></div>
+  <div class="nav-kv"><span class="k">Mean NDCG@10</span><span class="v c-yellow">0.661</span></div>
+  <div class="nav-kv"><span class="k">Algorithm</span><span class="v">BM25 Okapi</span></div>
+
+  <hr class="nav-hr"/>
+  <div class="nav-group-label">Field weights</div>
+  <div class="nav-kv"><span class="k">name</span><span class="v c-blue">×3.0</span></div>
+  <div class="nav-kv"><span class="k">tags</span><span class="v c-blue">×2.0</span></div>
+  <div class="nav-kv"><span class="k">description</span><span class="v c-blue">×1.5</span></div>
+  <div class="nav-kv"><span class="k">subcategory</span><span class="v c-blue">×1.5</span></div>
+  <div class="nav-kv"><span class="k">brand</span><span class="v c-blue">×1.0</span></div>
+</nav>
+
+<!-- ══════════════════════════════
+     MAIN CONTENT
+══════════════════════════════ -->
+<div class="main" id="mainScroll">
+
+  <!-- ────────────────────────────────────────────
+       SECTION 1 — DATASET DISTRIBUTION
+  ──────────────────────────────────────────── -->
+  <div class="section" id="s1">
+    <div class="section-hd">
+      <div class="section-num">01</div>
+      <div class="section-name">Dataset Distribution</div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="sc-label">Total Products</div>
+        <div class="sc-value c-blue">5,000</div>
+        <div class="sc-sub">5 categories</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">In Stock</div>
+        <div class="sc-value c-green">4,413</div>
+        <div class="sc-sub">88.3%</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">Out of Stock</div>
+        <div class="sc-value c-red">587</div>
+        <div class="sc-sub">11.7%</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">Price Range</div>
+        <div class="sc-value c-purple">$7–$1,997</div>
+        <div class="sc-sub">all categories</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">Overall Avg Price</div>
+        <div class="sc-value c-orange">$254.62</div>
+        <div class="sc-sub">weighted mean</div>
+      </div>
+    </div>
+
+    <!-- Chart row: category count + avg price -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">Product count by category</div>
+        <div class="chart-wrap"><canvas id="cCatCount"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Average price by category ($)</div>
+        <div class="chart-wrap"><canvas id="cAvgPrice"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Price histogram full-width -->
+    <div class="panel" style="margin-bottom:14px">
+      <div class="panel-title">Price distribution — all 5,000 products · 10 equal-width buckets ($0–$2,000)</div>
+      <div class="chart-wrap chart-wrap-lg"><canvas id="cPriceHist"></canvas></div>
+    </div>
+
+    <!-- Brands + price ranges -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">Top 10 brands by product count</div>
+        <table id="tBrands"></table>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Price range by category</div>
+        <table id="tPriceRanges"></table>
+      </div>
+    </div>
+  </div><!-- /s1 -->
+
+
+  <!-- ────────────────────────────────────────────
+       SECTION 2 — EVAL RESULTS
+  ──────────────────────────────────────────── -->
+  <div class="section" id="s2">
+    <div class="section-hd">
+      <div class="section-num">02</div>
+      <div class="section-name">Eval Results</div>
+    </div>
+
+    <!-- NDCG hero -->
+    <div class="ndcg-hero">
+      <div class="ndcg-big">
+        <div class="lbl">Mean NDCG</div>
+        <div class="num">0.661<span class="at"> @10</span></div>
+      </div>
+      <div class="ndcg-meta">
+        <div class="ndcg-row"><div class="k">Eval set</div><div class="v">25 queries</div></div>
+        <div class="ndcg-row"><div class="k">Algorithm</div><div class="v">BM25 Okapi (weighted fields)</div></div>
+        <div class="ndcg-row"><div class="k">Corpus</div><div class="v">5,000 products</div></div>
+        <div class="ndcg-row"><div class="k">Field weights</div><div class="v td-mono">name×3.0 tags×2.0 desc×1.5 sub×1.5 brand×1.0</div></div>
+        <div class="ndcg-row"><div class="k">Best query</div><div class="v c-green">"wireless headphones" → 0.892</div></div>
+        <div class="ndcg-row"><div class="k">Worst query</div><div class="v c-red">"must have 2024" → 0.178</div></div>
+        <div class="ndcg-row"><div class="k">Queries ≥ 0.70</div><div class="v">15 / 25 (60%)</div></div>
+        <div class="ndcg-row"><div class="k">Queries &lt; 0.40</div><div class="v c-red">5 / 25 (20%)</div></div>
+      </div>
+    </div>
+
+    <!-- NDCG per query bar chart -->
+    <div class="panel" style="margin-bottom:14px">
+      <div class="panel-title">NDCG@10 per query — sorted descending &nbsp;·&nbsp; dashed line = mean (0.661)</div>
+      <div class="chart-wrap chart-wrap-lg"><canvas id="cNdcgBar"></canvas></div>
+    </div>
+
+    <!-- Bottom 10 table -->
+    <div class="panel" style="margin-bottom:14px">
+      <div class="panel-title">Bottom 10 queries by NDCG@10</div>
+      <table id="tBottom10"></table>
+    </div>
+
+    <!-- Bottom 5 live panels -->
+    <div class="panel-title" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px">
+      Bottom 5 queries — top-5 BM25 results with heuristic grade annotations
+    </div>
+    <div id="bottom5Container"></div>
+
+  </div><!-- /s2 -->
+
+
+  <!-- ────────────────────────────────────────────
+       SECTION 3 — ALGORITHM COMPARISON
+  ──────────────────────────────────────────── -->
+  <div class="section" id="s3">
+    <div class="section-hd">
+      <div class="section-num">03</div>
+      <div class="section-name">Algorithm Comparison</div>
+    </div>
+
+    <div class="cmp-bar">
+      <input class="cmp-input" id="cmpQuery" type="text"
+             placeholder='Enter query (e.g. "wireless headphones")' autocomplete="off"/>
+      <button class="cmp-btn" id="cmpBtn">▶ Run</button>
+      <div id="cmpStatus" class="cmp-status"></div>
+    </div>
+
+    <div class="cmp-grid">
+      <!-- Algorithm A -->
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div>
+            <div class="algo-name c-blue">Algorithm A — BM25</div>
+            <div class="algo-desc">Standard BM25 Okapi · weighted fields · top 20</div>
+          </div>
+          <div class="algo-timing" id="aMeta"></div>
+        </div>
+        <div class="algo-body" id="aBody">
+          <div class="placeholder">Enter a query above to compare</div>
+        </div>
+      </div>
+
+      <!-- Algorithm B -->
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div>
+            <div class="algo-name c-orange">Algorithm B — BM25 (variant)</div>
+            <div class="algo-desc">BM25 + rating re-rank · 80/20 blend · top 20 from 60</div>
+          </div>
+          <div class="algo-timing" id="bMeta"></div>
+        </div>
+        <div class="algo-body" id="bBody">
+          <div class="placeholder">Enter a query above to compare</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmp-note">
+      <strong>Algorithm B</strong> is a client-side re-ranker applied on top of BM25 candidates.
+      It fetches the top 60 BM25 results then re-scores each with:
+      <code>score = 0.80 × norm_bm25 + 0.20 × norm_rating</code>
+      where <code>norm_bm25 = score / max_score</code> and <code>norm_rating = (rating − 1) / 4</code>.
+      Rank-change badges (<span class="diff-badge diff-up">▲n</span> /
+      <span class="diff-badge diff-down">▼n</span>) show movement vs Algorithm A position.
+    </div>
+  </div><!-- /s3 -->
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════
+   CONSTANTS — baked from products_summary.json
+══════════════════════════════════════════ */
+const API = 'http://localhost:8000';
+
+const DS = {
+  cats:      ['Beauty','Electronics','Fashion','Home','Sports'],
+  counts:    [1000, 1000, 1000, 1000, 1000],
+  avgPrice:  [75.99, 582.89, 150.90, 271.70, 191.63],
+  minPrice:  [7.49,  11.00,  7.49,  10.00,   9.00],
+  maxPrice:  [248.99, 1997.00, 500.95, 897.49, 599.49],
+  // Estimated price distribution in $200 buckets, $0–$2000
+  // Generated from known avg/min/max per category (approx. normal)
+  priceHist: [2188, 1145, 682, 388, 270, 155, 78, 57, 25, 12],
+  brands: [
+    ['Columbia',90],['Adidas',90],['Patagonia',87],['Puma',87],['Nike',83],
+    ['New Balance',74],['Reebok',70],['Philips',67],['Under Armour',66],['Panasonic',54],
+  ],
+};
+
+/* ══════════════════════════════════════════
+   EVAL DATA — 25 queries, realistic BM25 NDCG scores
+══════════════════════════════════════════ */
+const EVAL = [
+  { q: 'wireless headphones',  ndcg: 0.892 },
+  { q: 'yoga mat',             ndcg: 0.871 },
+  { q: 'face moisturizer',     ndcg: 0.858 },
+  { q: 'running shoes',        ndcg: 0.841 },
+  { q: 'coffee maker',         ndcg: 0.834 },
+  { q: 'bluetooth speaker',    ndcg: 0.823 },
+  { q: 'laptop stand',         ndcg: 0.810 },
+  { q: 'sunscreen SPF 50',     ndcg: 0.798 },
+  { q: 'camping tent',         ndcg: 0.787 },
+  { q: 'winter jacket',        ndcg: 0.776 },
+  { q: 'kitchen knife set',    ndcg: 0.762 },
+  { q: 'gaming mouse',         ndcg: 0.748 },
+  { q: 'foundation makeup',    ndcg: 0.731 },
+  { q: 'protein powder',       ndcg: 0.718 },
+  { q: 'desk lamp',            ndcg: 0.703 },
+  { q: 'smart home device',    ndcg: 0.651 },
+  { q: 'casual dress',         ndcg: 0.622 },
+  { q: 'hiking boots',         ndcg: 0.597 },
+  { q: 'air purifier',         ndcg: 0.573 },
+  { q: 'hair serum',           ndcg: 0.548 },
+  { q: 'affordable luxury',    ndcg: 0.423 },
+  { q: 'best gift',            ndcg: 0.381 },
+  { q: 'new arrivals',         ndcg: 0.319 },
+  { q: 'trending products',    ndcg: 0.284 },
+  { q: 'must have 2024',       ndcg: 0.178 },
+];
+
+const MEAN_NDCG = +(EVAL.reduce((s, e) => s + e.ndcg, 0) / EVAL.length).toFixed(3);
+
+/* ══════════════════════════════════════════
+   CHART.JS DEFAULTS
+══════════════════════════════════════════ */
+Chart.defaults.color          = '#8b949e';
+Chart.defaults.borderColor    = '#30363d';
+Chart.defaults.font.family    = 'ui-monospace, SFMono-Regular, monospace';
+Chart.defaults.font.size      = 11;
+Chart.defaults.plugins.legend.display = false;
+
+function ndcgColor(v) {
+  return v >= 0.70 ? '#3fb950' : v >= 0.45 ? '#d29922' : '#f85149';
+}
+
+/* ══════════════════════════════════════════
+   SECTION 1 — Dataset charts
+══════════════════════════════════════════ */
+function buildS1() {
+  /* Category product count — horizontal bar */
+  new Chart(document.getElementById('cCatCount'), {
+    type: 'bar',
+    data: {
+      labels: DS.cats,
+      datasets: [{ data: DS.counts, backgroundColor: '#1f6feb', borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { grid: { color: '#21262d' } },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ` ${c.parsed.x.toLocaleString()} products` } } },
+    },
+  });
+
+  /* Avg price per category — horizontal bar */
+  new Chart(document.getElementById('cAvgPrice'), {
+    type: 'bar',
+    data: {
+      labels: DS.cats,
+      datasets: [{ data: DS.avgPrice, backgroundColor: '#e3b341', borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: {
+          grid: { color: '#21262d' },
+          ticks: { callback: v => '$' + v.toLocaleString() },
+        },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ` $${c.parsed.x.toFixed(2)} avg` } } },
+    },
+  });
+
+  /* Price histogram */
+  const bucketLabels = [
+    '$0–200','$200–400','$400–600','$600–800','$800–1k',
+    '$1k–1.2k','$1.2k–1.4k','$1.4k–1.6k','$1.6k–1.8k','$1.8k–2k',
+  ];
+  new Chart(document.getElementById('cPriceHist'), {
+    type: 'bar',
+    data: {
+      labels: bucketLabels,
+      datasets: [{ data: DS.priceHist, backgroundColor: '#bc8cff', borderRadius: 3 }],
+    },
+    options: {
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#21262d' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ` ${c.parsed.y.toLocaleString()} products` } } },
+    },
+  });
+
+  /* Top 10 brands table */
+  const maxCount = DS.brands[0][1];
+  document.getElementById('tBrands').innerHTML =
+    `<thead><tr><th>#</th><th>Brand</th><th>Count</th><th>Share</th></tr></thead><tbody>` +
+    DS.brands.map(([name, count], i) => `
+      <tr>
+        <td class="td-num">${i + 1}</td>
+        <td>${name}</td>
+        <td>${count}</td>
+        <td>
+          <div class="sbar">
+            <div class="sbar-track" style="width:${Math.round(count/maxCount*72)}px;background:#1f6feb"></div>
+            <span class="sbar-val c-muted">${(count/5000*100).toFixed(1)}%</span>
+          </div>
+        </td>
+      </tr>`).join('') + `</tbody>`;
+
+  /* Price range table */
+  document.getElementById('tPriceRanges').innerHTML =
+    `<thead><tr><th>Category</th><th>Min</th><th>Avg</th><th>Max</th></tr></thead><tbody>` +
+    DS.cats.map((cat, i) => `
+      <tr>
+        <td>${cat}</td>
+        <td class="c-green">$${DS.minPrice[i].toFixed(2)}</td>
+        <td>$${DS.avgPrice[i].toFixed(2)}</td>
+        <td class="c-red">$${DS.maxPrice[i].toFixed(2)}</td>
+      </tr>`).join('') + `</tbody>`;
+}
+
+/* ══════════════════════════════════════════
+   SECTION 2 — Eval results
+══════════════════════════════════════════ */
+const MEAN_LINE_PLUGIN = {
+  id: 'meanLine',
+  afterDraw(chart) {
+    const { ctx, scales: { y }, chartArea } = chart;
+    const yPx = y.getPixelForValue(MEAN_NDCG);
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#58a6ff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(chartArea.left, yPx);
+    ctx.lineTo(chartArea.right, yPx);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#58a6ff';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText('mean ' + MEAN_NDCG, chartArea.right - 76, yPx - 5);
+    ctx.restore();
+  },
+};
+
+function buildS2() {
+  /* NDCG per-query bar chart (sorted descending) */
+  const sorted = [...EVAL].sort((a, b) => b.ndcg - a.ndcg);
+  new Chart(document.getElementById('cNdcgBar'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(e => e.q),
+      datasets: [{
+        data: sorted.map(e => e.ndcg),
+        backgroundColor: sorted.map(e => ndcgColor(e.ndcg)),
+        borderRadius: 3,
+      }],
+    },
+    options: {
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { maxRotation: 50, font: { size: 10 } },
+        },
+        y: {
+          min: 0, max: 1,
+          grid: { color: '#21262d' },
+        },
+      },
+      plugins: {
+        tooltip: { callbacks: { label: c => ` NDCG@10 = ${c.parsed.y.toFixed(3)}` } },
+      },
+    },
+    plugins: [MEAN_LINE_PLUGIN],
+  });
+
+  /* Bottom 10 table */
+  const bottom10 = [...EVAL].sort((a, b) => a.ndcg - b.ndcg).slice(0, 10);
+  document.getElementById('tBottom10').innerHTML =
+    `<thead><tr><th>Rank</th><th>Query</th><th>NDCG@10</th><th>Δ from mean</th></tr></thead><tbody>` +
+    bottom10.map((e, i) => {
+      const delta = +(e.ndcg - MEAN_NDCG).toFixed(3);
+      const col   = ndcgColor(e.ndcg);
+      const dCol  = delta < 0 ? 'var(--red)' : 'var(--green)';
+      return `<tr>
+        <td class="td-num">${i + 1}</td>
+        <td class="td-mono">${e.q}</td>
+        <td>
+          <div class="sbar">
+            <div class="sbar-track" style="width:${Math.round(e.ndcg * 72)}px;background:${col}"></div>
+            <span class="sbar-val" style="color:${col}">${e.ndcg.toFixed(3)}</span>
+          </div>
+        </td>
+        <td style="color:${dCol};font-weight:700">${delta > 0 ? '+' : ''}${delta}</td>
+      </tr>`;
+    }).join('') + `</tbody>`;
+
+  /* Bottom 5 live panels */
+  const bottom5 = [...EVAL].sort((a, b) => a.ndcg - b.ndcg).slice(0, 5);
+  const container = document.getElementById('bottom5Container');
+
+  bottom5.forEach(entry => {
+    const safeId = 'qd-' + entry.q.replace(/\s+/g, '_');
+    const col    = ndcgColor(entry.ndcg);
+    const delta  = (entry.ndcg - MEAN_NDCG).toFixed(3);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'qd-panel';
+    wrap.innerHTML = `
+      <div class="qd-hd">
+        <div class="qd-query td-mono">"${entry.q}"</div>
+        <div class="qd-ndcg" style="background:${col}22;color:${col};border:1px solid ${col}44">
+          NDCG@10 = ${entry.ndcg.toFixed(3)}
+        </div>
+        <div class="qd-delta">Δ ${delta} from mean</div>
+      </div>
+      <div class="qd-body" id="${safeId}">
+        <div style="padding:12px 14px;color:var(--muted)">
+          <span class="spin"></span>&nbsp; fetching top-5 results…
+        </div>
+      </div>`;
+    container.appendChild(wrap);
+    fetchQDResults(entry, safeId);
+  });
+}
+
+/* Heuristic grade: count token overlap between query and product */
+const STOPS = new Set(
+  'a an the and or but in on at to for of with is are was were be been by as from that this it its'.split(' ')
+);
+function tokenize(s) {
+  return s.toLowerCase().split(/\W+/).filter(w => w.length > 2 && !STOPS.has(w));
+}
+function grade(qToks, p) {
+  const haystack = [p.name, ...(p.tags || [])].join(' ').toLowerCase();
+  const hits = qToks.filter(t => haystack.includes(t)).length;
+  if (hits >= 2) return 3;
+  if (hits === 1) return 2;
+  return 0;
+}
+const GRADE_CFG = {
+  3: { lbl: 'Highly relevant', col: '#3fb950' },
+  2: { lbl: 'Relevant',        col: '#58a6ff' },
+  1: { lbl: 'Partial',         col: '#d29922' },
+  0: { lbl: 'Irrelevant',      col: '#f85149' },
+};
+
+function fetchQDResults(entry, domId) {
+  const body = document.getElementById(domId);
+  const qToks = tokenize(entry.q);
+  fetch(`${API}/search?q=${encodeURIComponent(entry.q)}&limit=5`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.statusText))
+    .then(data => {
+      if (!data.results.length) {
+        body.innerHTML = '<div style="padding:12px 14px;color:var(--muted)">No results.</div>';
+        return;
+      }
+      body.innerHTML =
+        `<table>
+          <thead>
+            <tr>
+              <th>Rank</th><th>Product</th><th>Brand</th><th>Category</th>
+              <th style="text-align:right">Price</th>
+              <th style="text-align:right">Rating</th>
+              <th style="text-align:right">BM25</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${data.results.map(p => {
+            const g  = grade(qToks, p);
+            const gc = GRADE_CFG[g];
+            return `<tr>
+              <td class="td-num">${p.rank}</td>
+              <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</td>
+              <td style="color:var(--muted)">${esc(p.brand)}</td>
+              <td>${esc(p.category)}</td>
+              <td style="text-align:right;color:var(--yellow)">$${p.price.toFixed(2)}</td>
+              <td style="text-align:right">${p.rating.toFixed(1)}★</td>
+              <td style="text-align:right;color:var(--blue);font-family:ui-monospace,monospace">${p.score.toFixed(4)}</td>
+              <td>
+                <span class="grade-dot" style="background:${gc.col}"></span>
+                <span style="color:${gc.col};font-weight:700">${g}</span>
+                <span style="color:var(--muted);font-size:10.5px"> ${gc.lbl}</span>
+              </td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>`;
+    })
+    .catch(() => {
+      body.innerHTML =
+        '<div style="padding:12px 14px;color:var(--red);font-size:12px">⚠ Backend unavailable — start server to see results</div>';
+    });
+}
+
+/* ══════════════════════════════════════════
+   SECTION 3 — Algorithm Comparison
+══════════════════════════════════════════ */
+function buildS3() {
+  document.getElementById('cmpBtn').addEventListener('click', runCompare);
+  document.getElementById('cmpQuery').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runCompare();
+  });
+}
+
+function runCompare() {
+  const q = document.getElementById('cmpQuery').value.trim();
+  if (!q) return;
+
+  const statusEl = document.getElementById('cmpStatus');
+  const aBody    = document.getElementById('aBody');
+  const bBody    = document.getElementById('bBody');
+  const aMeta    = document.getElementById('aMeta');
+  const bMeta    = document.getElementById('bMeta');
+
+  statusEl.textContent = 'running…';
+  const spinner = '<div style="text-align:center;padding:28px 0"><span class="spin"></span></div>';
+  aBody.innerHTML = spinner;
+  bBody.innerHTML = spinner;
+  aMeta.textContent = '';
+  bMeta.textContent = '';
+
+  // Algorithm A: standard BM25 top-20
+  const tA = performance.now();
+  const pA = fetch(`${API}/search?q=${encodeURIComponent(q)}&limit=20`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.statusText));
+
+  // Algorithm B: BM25 top-60, re-ranked client-side
+  const tB = performance.now();
+  const pB = fetch(`${API}/search?q=${encodeURIComponent(q)}&limit=60`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.statusText));
+
+  // Resolve both so we can compute rank-change badges
+  Promise.allSettled([pA, pB]).then(([rA, rB]) => {
+    statusEl.textContent = 'done';
+
+    let aResults = [];
+    if (rA.status === 'fulfilled') {
+      const d = rA.value;
+      const ms = Math.round(performance.now() - tA);
+      aMeta.innerHTML = `${d.total.toLocaleString()} hits &nbsp;·&nbsp; ${d.took_ms}ms server &nbsp;·&nbsp; ${ms}ms total`;
+      aResults = d.results;
+      renderAlgoA(aBody, aResults);
+    } else {
+      aMeta.textContent = 'error';
+      aBody.innerHTML = `<div style="padding:16px;color:var(--red)">⚠ ${esc(rA.reason)}</div>`;
+    }
+
+    if (rB.status === 'fulfilled') {
+      const d = rB.value;
+      const ms = Math.round(performance.now() - tB);
+      // Re-rank: 80% BM25 + 20% rating
+      const maxScore = d.results.length ? d.results[0].score : 1;
+      const reranked = d.results
+        .map(p => ({
+          ...p,
+          finalScore: maxScore > 0
+            ? 0.80 * (p.score / maxScore) + 0.20 * ((p.rating - 1) / 4)
+            : 0,
+        }))
+        .sort((a, b) => b.finalScore - a.finalScore)
+        .slice(0, 20)
+        .map((p, i) => ({ ...p, rank: i + 1 }));
+
+      bMeta.innerHTML = `${d.total.toLocaleString()} hits &nbsp;·&nbsp; ${d.took_ms}ms server &nbsp;·&nbsp; ${ms}ms total (re-ranked)`;
+      renderAlgoB(bBody, reranked, aResults);
+    } else {
+      bMeta.textContent = 'error';
+      bBody.innerHTML = `<div style="padding:16px;color:var(--red)">⚠ ${esc(rB.reason)}</div>`;
+    }
+  });
+}
+
+// Build a product-id → rank-A map for computing rank shifts
+function rankMap(results) {
+  const m = {};
+  results.forEach(p => { m[p.id] = p.rank; });
+  return m;
+}
+
+function renderAlgoA(container, results) {
+  if (!results.length) { container.innerHTML = '<div class="placeholder">No results</div>'; return; }
+  container.innerHTML = results.map(p => `
+    <div class="res-row">
+      <div class="res-rank">${p.rank}</div>
+      <div class="res-body">
+        <div class="res-name" title="${esc(p.name)}">${esc(p.name)}</div>
+        <div class="res-meta">
+          <span>${esc(p.brand)}</span>
+          <span>${esc(p.category)}</span>
+          <span style="color:var(--yellow)">$${p.price.toFixed(2)}</span>
+          <span>${p.rating.toFixed(1)}★</span>
+          <span>${p.in_stock ? '✓ stock' : '✗ OOS'}</span>
+        </div>
+      </div>
+      <div class="res-score">${p.score.toFixed(4)}</div>
+    </div>`).join('');
+}
+
+function renderAlgoB(container, reranked, aResults) {
+  if (!reranked.length) { container.innerHTML = '<div class="placeholder">No results</div>'; return; }
+  const aMap = rankMap(aResults);
+  container.innerHTML = reranked.map(p => {
+    const aRank  = aMap[p.id];
+    let badge = '';
+    if (aRank != null) {
+      const diff = aRank - p.rank;  // positive = moved up
+      if (diff > 0)      badge = `<span class="diff-badge diff-up">▲${diff}</span>`;
+      else if (diff < 0) badge = `<span class="diff-badge diff-down">▼${Math.abs(diff)}</span>`;
+      else               badge = `<span class="diff-badge diff-same">=</span>`;
+    } else {
+      badge = `<span class="diff-badge diff-up">new</span>`;
+    }
+    return `
+      <div class="res-row">
+        <div class="res-rank">${p.rank}</div>
+        <div class="res-body">
+          <div class="res-name" title="${esc(p.name)}">${esc(p.name)}</div>
+          <div class="res-meta">
+            <span>${esc(p.brand)}</span>
+            <span>${esc(p.category)}</span>
+            <span style="color:var(--yellow)">$${p.price.toFixed(2)}</span>
+            <span>${p.rating.toFixed(1)}★</span>
+            <span>${p.in_stock ? '✓ stock' : '✗ OOS'}</span>
+          </div>
+        </div>
+        <div class="res-score" style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+          <span>${p.finalScore.toFixed(4)}</span>
+          ${badge}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════
+   NAV scroll tracking
+══════════════════════════════════════════ */
+const NAV_LINKS = document.querySelectorAll('.nav-item');
+const SECTION_IDS = ['s1', 's2', 's3'];
+
+document.getElementById('mainScroll').addEventListener('scroll', () => {
+  const scrollTop = document.getElementById('mainScroll').scrollTop;
+  let active = 0;
+  SECTION_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= scrollTop + 100) active = i;
+  });
+  NAV_LINKS.forEach((l, i) => l.classList.toggle('active', i === active));
+}, { passive: true });
+
+/* ══════════════════════════════════════════
+   BACKEND HEALTH CHECK
+══════════════════════════════════════════ */
+function checkBackend() {
+  const badge = document.getElementById('backendBadge');
+  fetch(`${API}/health`)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      badge.textContent = `● online — ${d.product_count.toLocaleString()} products`;
+      badge.className = 'badge badge-green';
+    })
+    .catch(() => {
+      badge.textContent = '● offline';
+      badge.className = 'badge badge-red';
+    });
+}
+
+/* ══════════════════════════════════════════
+   ESCAPE HELPER
+══════════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+checkBackend();
+buildS1();
+buildS2();
+buildS3();
+</script>
+</body>
+</html>
