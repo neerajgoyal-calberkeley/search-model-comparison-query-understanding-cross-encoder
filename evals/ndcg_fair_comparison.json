@@ -1,0 +1,542 @@
+[
+  {
+    "id": "e01",
+    "query": "headphones",
+    "category": "Electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "e02",
+    "query": "laptop",
+    "category": "Electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "e03",
+    "query": "smartwatch",
+    "category": "Electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.88825,
+    "improvement": -0.11175
+  },
+  {
+    "id": "e04",
+    "query": "wireless noise cancelling headphones",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 0.968668,
+    "biencoder_ndcg": 0.856467,
+    "improvement": -0.112201
+  },
+  {
+    "id": "e05",
+    "query": "gaming laptop",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.997188,
+    "improvement": -0.002812
+  },
+  {
+    "id": "e06",
+    "query": "4K gaming monitor",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 0.854441,
+    "biencoder_ndcg": 0.943074,
+    "improvement": 0.088633
+  },
+  {
+    "id": "e07",
+    "query": "bluetooth earbuds",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.978584,
+    "improvement": -0.021416
+  },
+  {
+    "id": "e08",
+    "query": "over ear noise cancelling headphones for long flights",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.867273,
+    "biencoder_ndcg": 0.790539,
+    "improvement": -0.076734
+  },
+  {
+    "id": "e09",
+    "query": "lightweight laptop for college students good battery life",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.878325,
+    "biencoder_ndcg": 0.903733,
+    "improvement": 0.025408
+  },
+  {
+    "id": "e10",
+    "query": "smartwatch with heart rate monitor gps for running",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.977814,
+    "biencoder_ndcg": 0.834583,
+    "improvement": -0.143231
+  },
+  {
+    "id": "e11",
+    "query": "home security camera with night vision wifi",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.936219,
+    "biencoder_ndcg": 0.981456,
+    "improvement": 0.045237
+  },
+  {
+    "id": "e12",
+    "query": "portable bluetooth speaker waterproof outdoor use",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.908072,
+    "biencoder_ndcg": 0.844154,
+    "improvement": -0.063918
+  },
+  {
+    "id": "f01",
+    "query": "sneakers",
+    "category": "Fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.98887,
+    "improvement": -0.01113
+  },
+  {
+    "id": "f02",
+    "query": "jeans",
+    "category": "Fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.986575,
+    "improvement": -0.013425
+  },
+  {
+    "id": "f03",
+    "query": "handbag",
+    "category": "Fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.994968,
+    "improvement": -0.005032
+  },
+  {
+    "id": "f04",
+    "query": "slim fit stretch jeans",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.895596,
+    "biencoder_ndcg": 0.848898,
+    "improvement": -0.046698
+  },
+  {
+    "id": "f05",
+    "query": "women's floral midi dress",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.92509,
+    "improvement": -0.07491
+  },
+  {
+    "id": "f06",
+    "query": "leather crossbody bag",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.850489,
+    "biencoder_ndcg": 0.94936,
+    "improvement": 0.098871
+  },
+  {
+    "id": "f07",
+    "query": "waterproof puffer jacket",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.958968,
+    "biencoder_ndcg": 0.786409,
+    "improvement": -0.172559
+  },
+  {
+    "id": "f08",
+    "query": "lightweight waterproof jacket for hiking and travel",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.614721,
+    "biencoder_ndcg": 0.900004,
+    "improvement": 0.285283
+  },
+  {
+    "id": "f09",
+    "query": "structured leather tote bag with multiple compartments",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.896422,
+    "biencoder_ndcg": 0.962317,
+    "improvement": 0.065895
+  },
+  {
+    "id": "f10",
+    "query": "men's stainless steel automatic dress watch",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.975476,
+    "biencoder_ndcg": 0.920558,
+    "improvement": -0.054918
+  },
+  {
+    "id": "f11",
+    "query": "women's high rise skinny jeans with stretch",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.938461,
+    "biencoder_ndcg": 0.909805,
+    "improvement": -0.028656
+  },
+  {
+    "id": "f12",
+    "query": "polarized aviator sunglasses for driving",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.94142,
+    "biencoder_ndcg": 0.894005,
+    "improvement": -0.047415
+  },
+  {
+    "id": "h01",
+    "query": "cookware",
+    "category": "Home",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.91336,
+    "improvement": -0.08664
+  },
+  {
+    "id": "h02",
+    "query": "coffee maker",
+    "category": "Home",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.991829,
+    "improvement": -0.008171
+  },
+  {
+    "id": "h03",
+    "query": "bed sheets",
+    "category": "Home",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.99864,
+    "improvement": -0.00136
+  },
+  {
+    "id": "h04",
+    "query": "nonstick frying pan",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.928994,
+    "biencoder_ndcg": 0.989945,
+    "improvement": 0.060951
+  },
+  {
+    "id": "h05",
+    "query": "robot vacuum cleaner",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.80413,
+    "biencoder_ndcg": 0.870357,
+    "improvement": 0.066227
+  },
+  {
+    "id": "h06",
+    "query": "air purifier HEPA",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.987963,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.012037
+  },
+  {
+    "id": "h07",
+    "query": "linen duvet cover",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.952774,
+    "biencoder_ndcg": 0.948558,
+    "improvement": -0.004216
+  },
+  {
+    "id": "h08",
+    "query": "nonstick ceramic cookware set oven safe induction compatible",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.895273,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.104727
+  },
+  {
+    "id": "h09",
+    "query": "cordless stick vacuum for pet hair on hardwood floors",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.958068,
+    "biencoder_ndcg": 0.0,
+    "improvement": -0.958068
+  },
+  {
+    "id": "h10",
+    "query": "king size cooling bamboo sheets for hot sleepers",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.87742,
+    "biencoder_ndcg": 0.744045,
+    "improvement": -0.133375
+  },
+  {
+    "id": "h11",
+    "query": "small bedroom air purifier with HEPA quiet operation",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.991121,
+    "improvement": -0.008879
+  },
+  {
+    "id": "h12",
+    "query": "adjustable desk lamp color temperature dimmable LED",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.906936,
+    "biencoder_ndcg": 0.900364,
+    "improvement": -0.006572
+  },
+  {
+    "id": "s01",
+    "query": "yoga mat",
+    "category": "Sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.94529,
+    "improvement": -0.05471
+  },
+  {
+    "id": "s02",
+    "query": "running shoes",
+    "category": "Sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "s03",
+    "query": "dumbbells",
+    "category": "Sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": -1.0
+  },
+  {
+    "id": "s04",
+    "query": "waterproof trail running shoes",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "s05",
+    "query": "adjustable kettlebell home gym",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.997188,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.002812
+  },
+  {
+    "id": "s06",
+    "query": "men's compression running tights",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.998595,
+    "biencoder_ndcg": 0.873913,
+    "improvement": -0.124682
+  },
+  {
+    "id": "s07",
+    "query": "road cycling helmet lightweight",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.661454,
+    "biencoder_ndcg": 0.993571,
+    "improvement": 0.332117
+  },
+  {
+    "id": "s08",
+    "query": "non slip extra thick yoga mat for hot yoga and pilates",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.904302,
+    "biencoder_ndcg": 0.953071,
+    "improvement": 0.048769
+  },
+  {
+    "id": "s09",
+    "query": "cushioned trail running shoes long distance rocky terrain",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.942349,
+    "biencoder_ndcg": 0.900436,
+    "improvement": -0.041913
+  },
+  {
+    "id": "s10",
+    "query": "adjustable dumbbells for small home gym space saving",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.906714,
+    "improvement": -0.093286
+  },
+  {
+    "id": "s11",
+    "query": "men's moisture wicking running shorts with zip pocket",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.976313,
+    "improvement": -0.023687
+  },
+  {
+    "id": "s12",
+    "query": "inflatable stand up paddleboard for beginners",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.990946,
+    "biencoder_ndcg": 0.973801,
+    "improvement": -0.017145
+  },
+  {
+    "id": "b01",
+    "query": "moisturizer",
+    "category": "Beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.853027,
+    "improvement": -0.146973
+  },
+  {
+    "id": "b02",
+    "query": "sunscreen",
+    "category": "Beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "b03",
+    "query": "mascara",
+    "category": "Beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "biencoder_ndcg": 0.386853,
+    "improvement": -0.613147
+  },
+  {
+    "id": "b04",
+    "query": "vitamin C face serum",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.983431,
+    "biencoder_ndcg": 0.853534,
+    "improvement": -0.129897
+  },
+  {
+    "id": "b05",
+    "query": "mineral sunscreen SPF 50",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.997816,
+    "biencoder_ndcg": 0.829364,
+    "improvement": -0.168452
+  },
+  {
+    "id": "b06",
+    "query": "volumizing waterproof mascara",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.990535,
+    "biencoder_ndcg": 0.63093,
+    "improvement": -0.359605
+  },
+  {
+    "id": "b07",
+    "query": "hair mask for damaged hair",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.87175,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.12825
+  },
+  {
+    "id": "b08",
+    "query": "lightweight daily moisturizer hyaluronic acid oily skin",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.939322,
+    "biencoder_ndcg": 0.960418,
+    "improvement": 0.021096
+  },
+  {
+    "id": "b09",
+    "query": "reef safe mineral sunscreen SPF 50 sensitive skin",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.771515,
+    "biencoder_ndcg": 0.890527,
+    "improvement": 0.119012
+  },
+  {
+    "id": "b10",
+    "query": "fragrance free gentle face wash for sensitive acne prone skin",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.842841,
+    "biencoder_ndcg": 0.845902,
+    "improvement": 0.003061
+  },
+  {
+    "id": "b11",
+    "query": "argan oil hair serum frizz control heat protection",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.893913,
+    "biencoder_ndcg": 0.969292,
+    "improvement": 0.075379
+  },
+  {
+    "id": "b12",
+    "query": "long wear full coverage foundation for dry skin",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.923901,
+    "biencoder_ndcg": 0.897593,
+    "improvement": -0.026308
+  }
+]

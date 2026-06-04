@@ -1,0 +1,542 @@
+[
+  {
+    "id": "ke01",
+    "query": "헤드폰",
+    "category": "Electronics",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.783381,
+    "improvement": 0.783381
+  },
+  {
+    "id": "ke02",
+    "query": "노트북",
+    "category": "Electronics",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "ke03",
+    "query": "스마트워치",
+    "category": "Electronics",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ke04",
+    "query": "무선 노이즈 캔슬링 헤드폰",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.77967,
+    "improvement": 0.77967
+  },
+  {
+    "id": "ke05",
+    "query": "게이밍 노트북",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.812967,
+    "improvement": 0.812967
+  },
+  {
+    "id": "ke06",
+    "query": "블루투스 이어버드",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ke07",
+    "query": "4K 게이밍 모니터",
+    "category": "Electronics",
+    "tier": "torso",
+    "bm25_ndcg": 0.856892,
+    "biencoder_ndcg": 0.0,
+    "improvement": -0.856892
+  },
+  {
+    "id": "ke08",
+    "query": "장거리 비행용 오버이어 노이즈 캔슬링 헤드폰",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.841841,
+    "improvement": 0.841841
+  },
+  {
+    "id": "ke09",
+    "query": "배터리 오래가는 대학생용 가벼운 노트북",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.938883,
+    "improvement": 0.938883
+  },
+  {
+    "id": "ke10",
+    "query": "러닝용 심박수 GPS 스마트워치",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.977615,
+    "biencoder_ndcg": 0.0,
+    "improvement": -0.977615
+  },
+  {
+    "id": "ke11",
+    "query": "야간 투시 와이파이 홈 보안 카메라",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ke12",
+    "query": "야외 활동용 방수 블루투스 스피커",
+    "category": "Electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kf01",
+    "query": "운동화",
+    "category": "Fashion",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kf02",
+    "query": "청바지",
+    "category": "Fashion",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kf03",
+    "query": "핸드백",
+    "category": "Fashion",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kf04",
+    "query": "슬림핏 스트레치 청바지",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.994968,
+    "improvement": 0.994968
+  },
+  {
+    "id": "kf05",
+    "query": "여성 플로럴 미디 드레스",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kf06",
+    "query": "가죽 크로스바디백",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.43018,
+    "improvement": 0.43018
+  },
+  {
+    "id": "kf07",
+    "query": "방수 패딩 재킷",
+    "category": "Fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kf08",
+    "query": "하이킹 여행용 가벼운 방수 재킷",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kf09",
+    "query": "여러 칸 있는 구조적인 가죽 토트백",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.589709,
+    "improvement": 0.589709
+  },
+  {
+    "id": "kf10",
+    "query": "남성 스테인리스 오토매틱 드레스 워치",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kf11",
+    "query": "여성 하이라이즈 스트레치 스키니 진",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kf12",
+    "query": "운전용 편광 에비에이터 선글라스",
+    "category": "Fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kh01",
+    "query": "조리도구",
+    "category": "Home",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kh02",
+    "query": "커피메이커",
+    "category": "Home",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kh03",
+    "query": "침대 시트",
+    "category": "Home",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.981545,
+    "improvement": 0.981545
+  },
+  {
+    "id": "kh04",
+    "query": "논스틱 후라이팬",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kh05",
+    "query": "로봇 청소기",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kh06",
+    "query": "HEPA 공기청정기",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.847178,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.152822
+  },
+  {
+    "id": "kh07",
+    "query": "리넨 이불 커버",
+    "category": "Home",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.968331,
+    "improvement": 0.968331
+  },
+  {
+    "id": "kh08",
+    "query": "오븐 사용 인덕션 호환 세라믹 코팅 냄비 세트",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.965429,
+    "improvement": 0.965429
+  },
+  {
+    "id": "kh09",
+    "query": "원목 바닥 반려동물 털 제거용 무선 스틱 청소기",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kh10",
+    "query": "더위 많은 분용 킹사이즈 쿨링 대나무 침대 시트",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.429623,
+    "improvement": 0.429623
+  },
+  {
+    "id": "kh11",
+    "query": "소음 적은 소형 침실용 HEPA 공기청정기",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.5,
+    "biencoder_ndcg": 0.655097,
+    "improvement": 0.155097
+  },
+  {
+    "id": "kh12",
+    "query": "색온도 밝기 조절 가능한 LED 책상 스탠드",
+    "category": "Home",
+    "tier": "tail",
+    "bm25_ndcg": 0.563091,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.436909
+  },
+  {
+    "id": "ks01",
+    "query": "요가 매트",
+    "category": "Sports",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks02",
+    "query": "러닝화",
+    "category": "Sports",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks03",
+    "query": "덤벨",
+    "category": "Sports",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks04",
+    "query": "방수 트레일 러닝화",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks05",
+    "query": "조절식 케틀벨 홈짐",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.564092,
+    "improvement": 0.564092
+  },
+  {
+    "id": "ks06",
+    "query": "남성 압박 러닝 타이츠",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks07",
+    "query": "경량 로드 사이클링 헬멧",
+    "category": "Sports",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "ks08",
+    "query": "핫 요가 필라테스용 미끄럼 방지 두꺼운 요가 매트",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks09",
+    "query": "장거리 험한 지형용 쿠션감 좋은 트레일 러닝화",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks10",
+    "query": "공간 절약 소형 홈짐용 조절식 덤벨",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks11",
+    "query": "지퍼 포켓 남성 흡습속건 러닝 반바지",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "ks12",
+    "query": "초보자용 공기 주입식 스탠드업 패들보드",
+    "category": "Sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kb01",
+    "query": "보습제",
+    "category": "Beauty",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kb02",
+    "query": "자외선 차단제",
+    "category": "Beauty",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kb03",
+    "query": "마스카라",
+    "category": "Beauty",
+    "tier": "head",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kb04",
+    "query": "비타민C 페이스 세럼",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kb05",
+    "query": "미네랄 자외선 차단제 SPF 50",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.908876,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.091124
+  },
+  {
+    "id": "kb06",
+    "query": "볼륨감 방수 마스카라",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kb07",
+    "query": "손상 모발용 헤어 마스크",
+    "category": "Beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kb08",
+    "query": "지성 피부 히알루론산 가벼운 데일리 보습제",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.0,
+    "improvement": 0.0
+  },
+  {
+    "id": "kb09",
+    "query": "민감 피부용 리프 세이프 미네랄 자외선 차단제 SPF 50",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.937931,
+    "biencoder_ndcg": 1.0,
+    "improvement": 0.062069
+  },
+  {
+    "id": "kb10",
+    "query": "여드름성 민감 피부용 무향 순한 세안제",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 1.0,
+    "improvement": 1.0
+  },
+  {
+    "id": "kb11",
+    "query": "아르간 오일 열 보호 프리즈 컨트롤 헤어 세럼",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.642469,
+    "improvement": 0.642469
+  },
+  {
+    "id": "kb12",
+    "query": "건성 피부용 롱웨어 풀 커버리지 파운데이션",
+    "category": "Beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "biencoder_ndcg": 0.36651,
+    "improvement": 0.36651
+  }
+]

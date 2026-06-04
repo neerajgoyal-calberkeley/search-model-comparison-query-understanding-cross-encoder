@@ -5,7 +5,27 @@
       "Bash(pip3 install *)",
       "Bash(echo \"Server PID: $!\")",
       "Bash(curl -s \"http://localhost:8000/search?q=headphones&limit=2\")",
-      "Bash(curl -s \"http://localhost:8000/search?q=headphones&limit=1\")"
+      "Bash(curl -s \"http://localhost:8000/search?q=headphones&limit=1\")",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(python *)",
+      "Bash(pip install *)",
+      "Bash(curl -s http://localhost:8001/health)",
+      "Bash(curl -s \"http://localhost:8001/search?q=%EB%AC%B4%EC%84%A0+%EC%9D%B4%EC%96%B4%ED%8F%B0&limit=5\")",
+      "Bash(curl -s \"http://localhost:8001/search?q=%EC%8A%A4%ED%82%A8%EC%BC%80%EC%96%B4&category=%EB%B7%B0%ED%8B%B0&max_price=50000&limit=3\")",
+      "Bash(curl -s \"http://localhost:8001/compare?q=%EB%9F%AC%EB%8B%9D%ED%99%94&limit=3\")",
+      "Bash(curl -s http://localhost:8001/product/K-0001)",
+      "Bash(curl -s http://localhost:8001/stats)",
+      "Bash(lsof -ti:8001)",
+      "Bash(xargs kill -9)",
+      "Bash(node *)",
+      "Bash(open *)",
+      "Bash(curl -s http://localhost:8002/health)",
+      "Bash(curl -s \"http://localhost:8002/search?q=wireless+headphones&limit=3\")",
+      "Bash(curl -s \"http://localhost:8002/compare?q=running+shoes&limit=3\")",
+      "Bash(curl -s \"http://localhost:8002/product/P-0001\")",
+      "Bash(lsof -ti:8002)"
     ]
   }
 }

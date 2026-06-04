@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search Inspector — Day 2 · Coupang</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:     #0d1117;
+      --surf:   #161b22;
+      --surf2:  #1c2128;
+      --surf3:  #21262d;
+      --border: #30363d;
+      --text:   #e6edf3;
+      --muted:  #8b949e;
+      --blue:   #58a6ff;
+      --green:  #3fb950;
+      --yellow: #d29922;
+      --red:    #f85149;
+      --purple: #bc8cff;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      background: var(--bg); color: var(--text);
+      font-size: 12.5px; line-height: 1.55;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      position: sticky; top: 0; z-index: 900;
+      height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(13,17,23,.96); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
+    }
+    .nav-icon {
+      width: 22px; height: 22px; background: var(--green); border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; color: #0d1117;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      font-size: 12px; color: var(--muted); text-decoration: none;
+      padding: 5px 12px; border-radius: 5px; transition: color .12s, background .12s;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+    .nav-links a.active { color: var(--green); background: rgba(63,185,80,.1); }
+
+    /* ── Page header ── */
+    .pg-hd {
+      padding: 20px 24px 14px;
+      background: var(--surf); border-bottom: 1px solid var(--border);
+    }
+    .pg-hd h1 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+    .pg-hd h1 span { color: var(--green); }
+    .pg-hd .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .pg-pills { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+    .pg-pill {
+      font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid;
+    }
+    .pp-blue  { color: var(--blue);  border-color: rgba(88,166,255,.3); background: rgba(88,166,255,.07); }
+    .pp-green { color: var(--green); border-color: rgba(63,185,80,.3);  background: rgba(63,185,80,.07);  }
+    .pp-gray  { color: var(--muted); border-color: var(--border); }
+
+    /* ── Layout ── */
+    .layout { display: flex; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 195px; flex-shrink: 0;
+      position: sticky; top: 44px; height: calc(100vh - 44px);
+      overflow-y: auto; background: var(--surf); border-right: 1px solid var(--border);
+    }
+    .sb-grp { padding: 12px 13px 3px; font-size: 9.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+    .sb-a {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 14px; color: var(--muted); font-size: 11.5px;
+      text-decoration: none; border-left: 2px solid transparent;
+      transition: color .1s, background .1s;
+    }
+    .sb-a:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .sb-a.active { color: var(--green); border-left-color: var(--green); background: rgba(63,185,80,.07); }
+    .sb-kv { display: flex; justify-content: space-between; padding: 3px 14px; font-size: 11px; }
+    .sb-kv .k { color: var(--muted); }
+    .sb-kv .v { font-weight: 700; }
+    .sb-hr { border: none; border-top: 1px solid var(--border); margin: 7px 0; }
+
+    /* ── Main ── */
+    .content { flex: 1; padding: 26px 26px 72px; max-width: 1300px; }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 54px; scroll-margin-top: 14px; }
+    .sec-hd {
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 22px;
+    }
+    .sec-num {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--muted);
+      background: var(--surf3); padding: 2px 7px; border-radius: 3px;
+    }
+    .sec-title { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+    .sec-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px;
+      text-transform: uppercase; letter-spacing: .06em;
+      background: rgba(63,185,80,.12); color: var(--green); border: 1px solid rgba(63,185,80,.25);
+    }
+
+    /* ── Stat cards ── */
+    .stat-row { display: flex; gap: 11px; margin-bottom: 18px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1; min-width: 120px;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 13px 16px;
+    }
+    .sc-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--muted); margin-bottom: 6px; }
+    .sc-val { font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: -.5px; }
+    .sc-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+
+    .c-blue   { color: var(--blue); }
+    .c-green  { color: var(--green); }
+    .c-red    { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-purple { color: var(--purple); }
+    .c-muted  { color: var(--muted); }
+
+    /* ── Panels ── */
+    .panel {
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 15px 18px;
+    }
+    .panel-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin-bottom: 13px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 13px; }
+    .chart-sm canvas { max-height: 210px; width: 100% !important; }
+    .chart-md canvas { max-height: 240px; width: 100% !important; }
+    .chart-scroll { overflow-x: auto; }
+    .chart-scroll canvas { min-width: 900px; max-height: 260px; }
+
+    /* ── Tables ── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border);
+      text-align: left; white-space: nowrap;
+    }
+    thead th.r { text-align: right; }
+    tbody td { padding: 7px 10px; border-bottom: 1px solid rgba(48,54,61,.5); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,.025); }
+    .td-r { text-align: right; }
+    .td-mono { font-family: ui-monospace, monospace; font-size: 11.5px; }
+    .td-muted { color: var(--muted); }
+
+    /* ── Headline numbers ── */
+    .headline-row {
+      display: flex; gap: 0; align-items: stretch; flex-wrap: wrap;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; margin-bottom: 14px; overflow: hidden;
+    }
+    .hl-block {
+      flex: 1; min-width: 150px; padding: 18px 22px;
+      border-right: 1px solid var(--border);
+    }
+    .hl-block:last-child { border-right: none; }
+    .hl-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+    .hl-num { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+    .hl-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Callouts ── */
+    .callout {
+      border-radius: 7px; padding: 13px 16px; font-size: 12px; line-height: 1.65;
+    }
+    .callout-win  { background: rgba(63,185,80,.07);  border: 1px solid rgba(63,185,80,.25);  }
+    .callout-lose { background: rgba(248,81,73,.06);  border: 1px solid rgba(248,81,73,.22);  }
+    .callout-info { background: rgba(88,166,255,.06); border: 1px solid rgba(88,166,255,.22); }
+    .callout h4 { font-size: 12px; font-weight: 700; margin-bottom: 9px; }
+    .callout-win  h4 { color: var(--green); }
+    .callout-lose h4 { color: var(--red);   }
+    .callout-info h4 { color: var(--blue);  }
+    .callout li { margin-left: 14px; margin-bottom: 3px; color: var(--muted); }
+    .callout li strong { color: var(--text); }
+    .callout p { color: var(--muted); margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,.06); font-style: italic; }
+
+    /* Delta */
+    .d-pos { color: var(--green); font-weight: 700; }
+    .d-neg { color: var(--red);   font-weight: 700; }
+    .d-zer { color: var(--muted); }
+
+    /* Tier badges */
+    .tier { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+    .t-head  { background: rgba(88,166,255,.12);  color: var(--blue); }
+    .t-torso { background: rgba(210,153,34,.12);  color: var(--yellow); }
+    .t-tail  { background: rgba(248,81,73,.10);   color: var(--red); }
+
+    /* Mini bar */
+    .mini-bar  { height: 6px; border-radius: 3px; background: var(--surf3); overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 3px; }
+
+    /* ── Live Search ── */
+    .search-row {
+      display: flex; gap: 9px; align-items: center;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 12px 16px; margin-bottom: 11px;
+    }
+    .q-input {
+      flex: 1; height: 34px; background: var(--surf3);
+      border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text); font-family: inherit; font-size: 12.5px;
+      padding: 0 12px; outline: none; transition: border-color .15s;
+    }
+    .q-input:focus { border-color: var(--green); }
+    .q-input::placeholder { color: var(--muted); }
+    .q-btn {
+      height: 34px; padding: 0 18px; background: var(--green); color: #0d1117;
+      border: none; border-radius: 5px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity .12s;
+    }
+    .q-btn:hover { opacity: .85; }
+    .q-status { font-size: 11px; color: var(--muted); }
+    .q-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 11px; }
+    .q-chip {
+      font-size: 11px; padding: 3px 10px; border-radius: 12px;
+      background: var(--surf2); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; transition: color .1s, border-color .1s;
+    }
+    .q-chip:hover { color: var(--text); border-color: var(--green); }
+
+    .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .algo-panel { background: var(--surf); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .algo-hd {
+      background: var(--surf2); border-bottom: 1px solid var(--border);
+      padding: 9px 14px; display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .algo-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .algo-nm-bm25  { color: var(--muted); }
+    .algo-nm-bienc { color: var(--blue); }
+    .algo-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .algo-timing { font-size: 10.5px; color: var(--muted); text-align: right; }
+    .algo-body { padding: 8px 14px; min-height: 155px; }
+
+    .res-row {
+      padding: 7px 4px 7px 8px; border-bottom: 1px solid rgba(48,54,61,.5);
+      display: flex; gap: 8px; align-items: flex-start;
+      border-left: 3px solid transparent; margin-left: -4px;
+    }
+    .res-row:last-child { border-bottom: none; }
+    .res-row.hl-b { border-left-color: var(--muted); background: rgba(139,148,158,.05); }
+    .res-row.hl-g { border-left-color: var(--blue);  background: rgba(88,166,255,.05);  }
+    .res-rank { width: 20px; font-size: 11px; color: var(--muted); flex-shrink: 0; text-align: right; padding-top: 1px; }
+    .res-body { flex: 1; min-width: 0; }
+    .res-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res-meta { display: flex; gap: 8px; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .res-score { font-size: 10.5px; color: var(--muted); flex-shrink: 0; padding-top: 2px; font-family: ui-monospace, monospace; }
+
+    .placeholder { text-align: center; padding: 34px 0; color: var(--muted); font-size: 12px; }
+    .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid var(--border); border-top-color: var(--green);
+      border-radius: 50%; animation: spin .65s linear infinite; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    code {
+      background: var(--surf3); padding: 1px 5px; border-radius: 3px;
+      font-size: 11px; color: var(--blue);
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    @media (max-width: 920px) {
+      .sidebar { display: none; }
+      .grid2, .algo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="nav">
+  <a class="nav-brand" href="../landing/index.html">
+    <div class="nav-icon">C</div>
+    CoupangSearch
+  </a>
+  <div class="nav-links">
+    <a href="../landing/index.html">Landing</a>
+    <a href="../search-ui/index.html">Search UI (BM25)</a>
+    <a href="../search-ui/index_biencoder.html">Search UI (Bi-encoder)</a>
+    <a href="index_day2.html" class="active">Inspector UI</a>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE HEADER ══════════ -->
+<div class="pg-hd">
+  <h1>Search Inspector — <span>Day 2 · Fair Algorithm Comparison</span></h1>
+  <div class="sub">English dataset · BM25 vs Bi-encoder · Same queries · Same relevance judgments · Algorithm is the only variable</div>
+  <div class="pg-pills">
+    <span class="pg-pill pp-blue">BM25 NDCG@10 = 0.9414</span>
+    <span class="pg-pill pp-green">Bi-encoder NDCG@10 = 0.8846</span>
+    <span class="pg-pill pp-gray">60 queries · 5,000 English products</span>
+    <span class="pg-pill pp-gray">BM25 → :8000 · Bi-encoder → :8002</span>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="sb-grp">Sections</div>
+  <a class="sb-a active" href="#s1">▦ Dataset</a>
+  <a class="sb-a" href="#s2">◎ Algorithm Comparison</a>
+  <a class="sb-a" href="#s3">▤ Per-Query Results</a>
+  <a class="sb-a" href="#s4">⇄ Live Search</a>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Fair Eval (60q · English)</div>
+  <div class="sb-kv"><span class="k">BM25 NDCG@10</span><span class="v c-blue">0.9414</span></div>
+  <div class="sb-kv"><span class="k">Bi-enc NDCG@10</span><span class="v" style="color:var(--blue)">0.8846</span></div>
+  <div class="sb-kv"><span class="k">Delta</span><span class="v c-red">−0.0568</span></div>
+  <div class="sb-kv"><span class="k">Winner</span><span class="v c-blue">BM25</span></div>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Dataset</div>
+  <div class="sb-kv"><span class="k">Products</span><span class="v">5,000</span></div>
+  <div class="sb-kv"><span class="k">In stock</span><span class="v c-green">4,413</span></div>
+  <div class="sb-kv"><span class="k">Language</span><span class="v">English</span></div>
+  <div class="sb-kv"><span class="k">Categories</span><span class="v">5</span></div>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Ports</div>
+  <div class="sb-kv"><span class="k">BM25</span><span class="v">:8000</span></div>
+  <div class="sb-kv"><span class="k">Bi-encoder</span><span class="v">:8002</span></div>
+</aside>
+
+<!-- ══════════ CONTENT ══════════ -->
+<main class="content" id="mainContent">
+
+  <!-- ─────────────────────────────
+       SECTION 1 — Dataset Overview
+  ───────────────────────────────── -->
+  <div class="section" id="s1">
+    <div class="sec-hd">
+      <div class="sec-num">01</div>
+      <div class="sec-title">Dataset Overview — 5,000 English Products</div>
+      <div class="sec-tag">products_summary.json</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="sc-lbl">Total Products</div>
+        <div class="sc-val c-blue">5,000</div>
+        <div class="sc-sub">5 categories · 1,000 each</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">In Stock</div>
+        <div class="sc-val c-green">4,413</div>
+        <div class="sc-sub">88.3% availability</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Out of Stock</div>
+        <div class="sc-val c-red">587</div>
+        <div class="sc-sub">11.7%</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Price Range</div>
+        <div class="sc-val c-purple" style="font-size:16px">$7 – $1,997</div>
+        <div class="sc-sub">all categories combined</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Avg Price</div>
+        <div class="sc-val c-yellow" style="font-size:18px">$254</div>
+        <div class="sc-sub">$253.82 overall mean</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">Product count by category</div>
+        <div class="chart-sm"><canvas id="cCatCount"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Average price by category (USD)</div>
+        <div class="chart-sm"><canvas id="cAvgPrice"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">Top 10 brands by product count</div>
+        <div class="tbl-wrap"><table id="tBrands"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Price range by category (USD)</div>
+        <div class="tbl-wrap"><table id="tPrices"></table></div>
+      </div>
+    </div>
+  </div><!-- /s1 -->
+
+
+  <!-- ─────────────────────────────
+       SECTION 2 — Algorithm Comparison
+  ───────────────────────────────── -->
+  <div class="section" id="s2">
+    <div class="sec-hd">
+      <div class="sec-num">02</div>
+      <div class="sec-title">BM25 vs Bi-encoder — Fair Comparison (English Dataset, 60 Queries)</div>
+      <div class="sec-tag">ndcg_fair_comparison.json</div>
+    </div>
+
+    <!-- Headline numbers -->
+    <div class="headline-row">
+      <div class="hl-block">
+        <div class="hl-label">BM25 Mean NDCG@10</div>
+        <div class="hl-num c-blue">0.9414</div>
+        <div class="hl-sub">BM25 · English index · port :8000</div>
+      </div>
+      <div class="hl-block">
+        <div class="hl-label">Bi-encoder Mean NDCG@10</div>
+        <div class="hl-num" style="color:var(--blue);opacity:.7">0.8846</div>
+        <div class="hl-sub">Multilingual MiniLM · FAISS · port :8002</div>
+      </div>
+      <div class="hl-block">
+        <div class="hl-label">Delta (bi-enc − BM25)</div>
+        <div class="hl-num c-red">−0.0568</div>
+        <div class="hl-sub">BM25 wins on English by 5.7 pp</div>
+      </div>
+      <div class="hl-block">
+        <div class="hl-label">Evaluation Design</div>
+        <div class="hl-num" style="font-size:13px;line-height:1.6;color:var(--muted)">
+          Same dataset<br>Same queries<br>Same judgments
+        </div>
+        <div class="hl-sub">Algorithm is the only variable</div>
+      </div>
+    </div>
+
+    <!-- Charts: tier and category -->
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">NDCG@10 by query tier — BM25 vs Bi-encoder</div>
+        <div class="chart-md"><canvas id="cTier"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">NDCG@10 by category — BM25 vs Bi-encoder</div>
+        <div class="chart-md"><canvas id="cCategory"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Win/Lose callouts -->
+    <div class="grid2" style="margin-bottom:14px">
+      <div class="callout callout-win">
+        <h4>✓ Where Bi-encoder Wins</h4>
+        <ul>
+          <li><strong>road cycling helmet lightweight</strong> +0.3321</li>
+          <li><strong>lightweight waterproof jacket for hiking</strong> +0.2853</li>
+          <li><strong>hair mask for damaged hair</strong> +0.1282</li>
+          <li><strong>reef safe mineral sunscreen SPF 50</strong> +0.1190</li>
+          <li><strong>nonstick ceramic cookware set</strong> +0.1047</li>
+        </ul>
+        <p>Pattern: semantic tail queries where meaning matters more than exact keyword overlap.</p>
+      </div>
+      <div class="callout callout-lose">
+        <h4>✗ Where BM25 Wins</h4>
+        <ul>
+          <li><strong>dumbbells</strong> −1.0000 <span class="c-muted">(likely catalog gap)</span></li>
+          <li><strong>cordless stick vacuum pet hair</strong> −0.9581 <span class="c-muted">(likely catalog gap)</span></li>
+          <li><strong>mascara</strong> −0.6131</li>
+          <li><strong>volumizing waterproof mascara</strong> −0.3596</li>
+          <li><strong>waterproof puffer jacket</strong> −0.1726</li>
+        </ul>
+        <p>Pattern: exact keyword matches and head queries where vocabulary overlap is high.</p>
+      </div>
+    </div>
+
+    <!-- Key insight -->
+    <div class="callout callout-info">
+      <h4>💡 Key Insight — Why BM25 Wins on English</h4>
+      BM25 wins overall on English (0.9414 vs 0.8846) because exact keyword matching works well when the query
+      and dataset share the same language and vocabulary. Bi-encoder wins on semantic tail queries where meaning
+      matters more than word overlap — like <strong>"road cycling helmet lightweight"</strong> (+0.3321) and
+      <strong>"lightweight waterproof jacket for hiking"</strong> (+0.2853). This motivates hybrid retrieval
+      on Day 3: combine BM25 for head queries and bi-encoder for semantic tail queries using
+      Reciprocal Rank Fusion (RRF) to get the best of both worlds.
+    </div>
+  </div><!-- /s2 -->
+
+
+  <!-- ─────────────────────────────
+       SECTION 3 — Per-Query Results
+  ───────────────────────────────── -->
+  <div class="section" id="s3">
+    <div class="sec-hd">
+      <div class="sec-num">03</div>
+      <div class="sec-title">Per-Query NDCG Breakdown</div>
+      <div class="sec-tag">bi-encoder NDCG@10 · 60 queries · sorted ↓</div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <div class="panel-title">Bi-encoder NDCG@10 per query — sorted descending · green &gt;0.9 · yellow 0.5–0.9 · red &lt;0.5</div>
+      <div class="chart-scroll"><canvas id="cPerQuery"></canvas></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">Top 5 queries — bi-encoder wins most over BM25</div>
+        <div class="tbl-wrap"><table id="tTop5"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Bottom 5 queries — bi-encoder loses most to BM25</div>
+        <div class="tbl-wrap"><table id="tBot5"></table></div>
+      </div>
+    </div>
+  </div><!-- /s3 -->
+
+
+  <!-- ─────────────────────────────
+       SECTION 4 — Live Search
+  ───────────────────────────────── -->
+  <div class="section" id="s4">
+    <div class="sec-hd">
+      <div class="sec-num">04</div>
+      <div class="sec-title">Live Algorithm Comparison</div>
+      <div class="sec-tag">fires both backends simultaneously</div>
+    </div>
+
+    <div class="search-row">
+      <input class="q-input" id="qInput" type="text"
+             placeholder='Search the English product catalog — e.g. "wireless headphones" or "yoga mat"'
+             autocomplete="off"/>
+      <button class="q-btn" id="qBtn">▶ Search</button>
+      <span class="q-status" id="qStatus"></span>
+    </div>
+
+    <div class="q-chips" id="qChips"></div>
+
+    <div class="algo-grid">
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div>
+            <div class="algo-name algo-nm-bm25">BM25</div>
+            <div class="algo-desc">localhost:8000/search · English index · term-frequency</div>
+          </div>
+          <div class="algo-timing" id="bm25Meta"></div>
+        </div>
+        <div class="algo-body" id="bm25Body">
+          <div class="placeholder">Enter a query above and click Search</div>
+        </div>
+      </div>
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div>
+            <div class="algo-name algo-nm-bienc">Bi-encoder (English)</div>
+            <div class="algo-desc">localhost:8002/search · English corpus · FAISS dense retrieval</div>
+          </div>
+          <div class="algo-timing" id="biencMeta"></div>
+        </div>
+        <div class="algo-body" id="biencBody">
+          <div class="placeholder">Enter a query above and click Search</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;padding:9px 14px;background:var(--surf);border:1px solid var(--border);
+                border-radius:6px;font-size:11.5px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap">
+      <span><span style="color:var(--muted)">■</span> Gray highlight — BM25 ranked this higher</span>
+      <span><span style="color:var(--blue)">■</span> Blue highlight — Bi-encoder ranked this higher</span>
+      <span>Both requests fire via <code>Promise.allSettled</code></span>
+    </div>
+  </div><!-- /s4 -->
+
+</main>
+</div><!-- /layout -->
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   DATA — inlined from English source files only
+══════════════════════════════════════ */
+
+// From products_summary.json
+const DS = {
+  cats:     ['Electronics', 'Fashion', 'Home', 'Sports', 'Beauty'],
+  counts:   [1000, 1000, 1000, 1000, 1000],
+  avgPrice: [582.89, 150.90, 271.70, 191.63, 75.99],
+  minPrice: [11.00, 7.49, 10.00, 9.00, 7.49],
+  maxPrice: [1997.00, 500.95, 897.49, 599.49, 248.99],
+  topBrands: [
+    ['Columbia', 90], ['Adidas', 90], ['Patagonia', 87], ['Puma', 87],
+    ['Nike', 83], ['New Balance', 74], ['Reebok', 70], ['Philips', 67],
+    ['Under Armour', 66], ['Panasonic', 54],
+  ],
+};
+
+// From ndcg_fair_comparison.json — all 60 English queries
+const QUERIES = [
+  {id:'e01',q:'headphones',                                              cat:'Electronics',tier:'head',  bm25:1.0000,bienc:1.0000,imp: 0.0000},
+  {id:'e02',q:'laptop',                                                  cat:'Electronics',tier:'head',  bm25:1.0000,bienc:1.0000,imp: 0.0000},
+  {id:'e03',q:'smartwatch',                                              cat:'Electronics',tier:'head',  bm25:1.0000,bienc:0.8883,imp:-0.1118},
+  {id:'e04',q:'wireless noise cancelling headphones',                    cat:'Electronics',tier:'torso', bm25:0.9687,bienc:0.8565,imp:-0.1122},
+  {id:'e05',q:'gaming laptop',                                           cat:'Electronics',tier:'torso', bm25:1.0000,bienc:0.9972,imp:-0.0028},
+  {id:'e06',q:'4K gaming monitor',                                       cat:'Electronics',tier:'torso', bm25:0.8544,bienc:0.9431,imp: 0.0887},
+  {id:'e07',q:'bluetooth earbuds',                                       cat:'Electronics',tier:'torso', bm25:1.0000,bienc:0.9786,imp:-0.0214},
+  {id:'e08',q:'over ear noise cancelling headphones for long flights',   cat:'Electronics',tier:'tail',  bm25:0.8673,bienc:0.7905,imp:-0.0768},
+  {id:'e09',q:'lightweight laptop for college students good battery life',cat:'Electronics',tier:'tail', bm25:0.8783,bienc:0.9037,imp: 0.0254},
+  {id:'e10',q:'smartwatch with heart rate monitor gps for running',      cat:'Electronics',tier:'tail',  bm25:0.9778,bienc:0.8346,imp:-0.1432},
+  {id:'e11',q:'home security camera with night vision wifi',             cat:'Electronics',tier:'tail',  bm25:0.9362,bienc:0.9815,imp: 0.0453},
+  {id:'e12',q:'portable bluetooth speaker waterproof outdoor use',       cat:'Electronics',tier:'tail',  bm25:0.9081,bienc:0.8442,imp:-0.0639},
+  {id:'f01',q:'sneakers',                                                cat:'Fashion',    tier:'head',  bm25:1.0000,bienc:0.9889,imp:-0.0111},
+  {id:'f02',q:'jeans',                                                   cat:'Fashion',    tier:'head',  bm25:1.0000,bienc:0.9866,imp:-0.0134},
+  {id:'f03',q:'handbag',                                                 cat:'Fashion',    tier:'head',  bm25:1.0000,bienc:0.9950,imp:-0.0050},
+  {id:'f04',q:'slim fit stretch jeans',                                  cat:'Fashion',    tier:'torso', bm25:0.8956,bienc:0.8489,imp:-0.0467},
+  {id:'f05',q:"women's floral midi dress",                               cat:'Fashion',    tier:'torso', bm25:1.0000,bienc:0.9251,imp:-0.0749},
+  {id:'f06',q:'leather crossbody bag',                                   cat:'Fashion',    tier:'torso', bm25:0.8505,bienc:0.9494,imp: 0.0989},
+  {id:'f07',q:'waterproof puffer jacket',                                cat:'Fashion',    tier:'torso', bm25:0.9590,bienc:0.7864,imp:-0.1726},
+  {id:'f08',q:'lightweight waterproof jacket for hiking and travel',     cat:'Fashion',    tier:'tail',  bm25:0.6147,bienc:0.9000,imp: 0.2853},
+  {id:'f09',q:'structured leather tote bag with multiple compartments',  cat:'Fashion',    tier:'tail',  bm25:0.8964,bienc:0.9623,imp: 0.0659},
+  {id:'f10',q:"men's stainless steel automatic dress watch",             cat:'Fashion',    tier:'tail',  bm25:0.9755,bienc:0.9206,imp:-0.0549},
+  {id:'f11',q:"women's high rise skinny jeans with stretch",             cat:'Fashion',    tier:'tail',  bm25:0.9385,bienc:0.9098,imp:-0.0287},
+  {id:'f12',q:'polarized aviator sunglasses for driving',                cat:'Fashion',    tier:'tail',  bm25:0.9414,bienc:0.8940,imp:-0.0474},
+  {id:'h01',q:'cookware',                                                cat:'Home',       tier:'head',  bm25:1.0000,bienc:0.9134,imp:-0.0866},
+  {id:'h02',q:'coffee maker',                                            cat:'Home',       tier:'head',  bm25:1.0000,bienc:0.9918,imp:-0.0082},
+  {id:'h03',q:'bed sheets',                                              cat:'Home',       tier:'head',  bm25:1.0000,bienc:0.9986,imp:-0.0014},
+  {id:'h04',q:'nonstick frying pan',                                     cat:'Home',       tier:'torso', bm25:0.9290,bienc:0.9899,imp: 0.0609},
+  {id:'h05',q:'robot vacuum cleaner',                                    cat:'Home',       tier:'torso', bm25:0.8041,bienc:0.8704,imp: 0.0663},
+  {id:'h06',q:'air purifier HEPA',                                       cat:'Home',       tier:'torso', bm25:0.9880,bienc:1.0000,imp: 0.0120},
+  {id:'h07',q:'linen duvet cover',                                       cat:'Home',       tier:'torso', bm25:0.9528,bienc:0.9486,imp:-0.0042},
+  {id:'h08',q:'nonstick ceramic cookware set oven safe induction compatible',cat:'Home',   tier:'tail',  bm25:0.8953,bienc:1.0000,imp: 0.1047},
+  {id:'h09',q:'cordless stick vacuum for pet hair on hardwood floors',   cat:'Home',       tier:'tail',  bm25:0.9581,bienc:0.0000,imp:-0.9581},
+  {id:'h10',q:'king size cooling bamboo sheets for hot sleepers',        cat:'Home',       tier:'tail',  bm25:0.8774,bienc:0.7440,imp:-0.1334},
+  {id:'h11',q:'small bedroom air purifier with HEPA quiet operation',    cat:'Home',       tier:'tail',  bm25:1.0000,bienc:0.9911,imp:-0.0089},
+  {id:'h12',q:'adjustable desk lamp color temperature dimmable LED',     cat:'Home',       tier:'tail',  bm25:0.9069,bienc:0.9004,imp:-0.0065},
+  {id:'s01',q:'yoga mat',                                                cat:'Sports',     tier:'head',  bm25:1.0000,bienc:0.9453,imp:-0.0547},
+  {id:'s02',q:'running shoes',                                           cat:'Sports',     tier:'head',  bm25:1.0000,bienc:1.0000,imp: 0.0000},
+  {id:'s03',q:'dumbbells',                                               cat:'Sports',     tier:'head',  bm25:1.0000,bienc:0.0000,imp:-1.0000},
+  {id:'s04',q:'waterproof trail running shoes',                          cat:'Sports',     tier:'torso', bm25:1.0000,bienc:1.0000,imp: 0.0000},
+  {id:'s05',q:'adjustable kettlebell home gym',                          cat:'Sports',     tier:'torso', bm25:0.9972,bienc:1.0000,imp: 0.0028},
+  {id:'s06',q:"men's compression running tights",                        cat:'Sports',     tier:'torso', bm25:0.9986,bienc:0.8739,imp:-0.1247},
+  {id:'s07',q:'road cycling helmet lightweight',                         cat:'Sports',     tier:'torso', bm25:0.6615,bienc:0.9936,imp: 0.3321},
+  {id:'s08',q:'non slip extra thick yoga mat for hot yoga and pilates',  cat:'Sports',     tier:'tail',  bm25:0.9043,bienc:0.9531,imp: 0.0488},
+  {id:'s09',q:'cushioned trail running shoes long distance rocky terrain',cat:'Sports',    tier:'tail',  bm25:0.9423,bienc:0.9004,imp:-0.0419},
+  {id:'s10',q:'adjustable dumbbells for small home gym space saving',    cat:'Sports',     tier:'tail',  bm25:1.0000,bienc:0.9067,imp:-0.0933},
+  {id:'s11',q:"men's moisture wicking running shorts with zip pocket",   cat:'Sports',     tier:'tail',  bm25:1.0000,bienc:0.9763,imp:-0.0237},
+  {id:'s12',q:'inflatable stand up paddleboard for beginners',           cat:'Sports',     tier:'tail',  bm25:0.9909,bienc:0.9738,imp:-0.0171},
+  {id:'b01',q:'moisturizer',                                             cat:'Beauty',     tier:'head',  bm25:1.0000,bienc:0.8530,imp:-0.1470},
+  {id:'b02',q:'sunscreen',                                               cat:'Beauty',     tier:'head',  bm25:1.0000,bienc:1.0000,imp: 0.0000},
+  {id:'b03',q:'mascara',                                                 cat:'Beauty',     tier:'head',  bm25:1.0000,bienc:0.3869,imp:-0.6131},
+  {id:'b04',q:'vitamin C face serum',                                    cat:'Beauty',     tier:'torso', bm25:0.9834,bienc:0.8535,imp:-0.1299},
+  {id:'b05',q:'mineral sunscreen SPF 50',                                cat:'Beauty',     tier:'torso', bm25:0.9978,bienc:0.8294,imp:-0.1684},
+  {id:'b06',q:'volumizing waterproof mascara',                           cat:'Beauty',     tier:'torso', bm25:0.9905,bienc:0.6309,imp:-0.3596},
+  {id:'b07',q:'hair mask for damaged hair',                              cat:'Beauty',     tier:'torso', bm25:0.8718,bienc:1.0000,imp: 0.1282},
+  {id:'b08',q:'lightweight daily moisturizer hyaluronic acid oily skin', cat:'Beauty',     tier:'tail',  bm25:0.9393,bienc:0.9604,imp: 0.0211},
+  {id:'b09',q:'reef safe mineral sunscreen SPF 50 sensitive skin',       cat:'Beauty',     tier:'tail',  bm25:0.7715,bienc:0.8905,imp: 0.1190},
+  {id:'b10',q:'fragrance free gentle face wash for sensitive acne prone skin',cat:'Beauty',tier:'tail',  bm25:0.8428,bienc:0.8459,imp: 0.0031},
+  {id:'b11',q:'argan oil hair serum frizz control heat protection',      cat:'Beauty',     tier:'tail',  bm25:0.8939,bienc:0.9693,imp: 0.0754},
+  {id:'b12',q:'long wear full coverage foundation for dry skin',         cat:'Beauty',     tier:'tail',  bm25:0.9239,bienc:0.8976,imp:-0.0263},
+];
+
+// Aggregated stats (as specified)
+const TIER_STATS = {
+  Head:  { bm25: 1.0000, bienc: 0.8632 },
+  Torso: { bm25: 0.9351, bienc: 0.9138 },
+  Tail:  { bm25: 0.9112, bienc: 0.8740 },
+};
+const CAT_STATS = {
+  Electronics: { bm25: 0.9492, bienc: 0.9182 },
+  Fashion:     { bm25: 0.9226, bienc: 0.9222 },
+  Home:        { bm25: 0.9426, bienc: 0.8624 },
+  Sports:      { bm25: 0.9579, bienc: 0.8769 },
+  Beauty:      { bm25: 0.9346, bienc: 0.8431 },
+};
+
+/* ══════════════════════════════════════
+   CHART DEFAULTS
+══════════════════════════════════════ */
+Chart.defaults.color       = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+Chart.defaults.font.family = 'ui-monospace, "Cascadia Code", monospace';
+Chart.defaults.font.size   = 11;
+Chart.defaults.plugins.legend.display = false;
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function usd(n) {
+  return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function f3(n) { return n.toFixed(3); }
+function fmtDelta(v) {
+  const sign = v >= 0 ? '+' : '';
+  const cls  = v > 0.001 ? 'd-pos' : v < -0.001 ? 'd-neg' : 'd-zer';
+  return `<span class="${cls}">${sign}${f3(v)}</span>`;
+}
+
+/* ══════════════════════════════════════
+   SECTION 1
+══════════════════════════════════════ */
+function buildS1() {
+  new Chart(document.getElementById('cCatCount'), {
+    type: 'bar',
+    data: {
+      labels: DS.cats,
+      datasets: [{ data: DS.counts, backgroundColor: '#1f6feb', borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { grid: { color: '#21262d' }, ticks: { callback: v => v.toLocaleString() } },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ` ${c.parsed.x.toLocaleString()} products` } } },
+    },
+  });
+
+  new Chart(document.getElementById('cAvgPrice'), {
+    type: 'bar',
+    data: {
+      labels: DS.cats,
+      datasets: [{ data: DS.avgPrice, backgroundColor: '#e3b341', borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { grid: { color: '#21262d' }, ticks: { callback: v => '$' + v } },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ' ' + usd(c.parsed.x) + ' avg' } } },
+    },
+  });
+
+  const maxCnt = DS.topBrands[0][1];
+  document.getElementById('tBrands').innerHTML =
+    `<thead><tr><th>#</th><th>Brand</th><th class="r">Products</th><th>Share</th></tr></thead><tbody>` +
+    DS.topBrands.map(([brand, cnt], i) => `<tr>
+      <td class="td-muted">${i + 1}</td>
+      <td style="font-weight:600">${esc(brand)}</td>
+      <td class="td-r td-mono c-blue">${cnt}</td>
+      <td style="padding-right:4px">
+        <div class="mini-bar" style="width:90px">
+          <div class="mini-fill" style="width:${Math.round(cnt / maxCnt * 100)}%;background:var(--blue)"></div>
+        </div>
+      </td>
+    </tr>`).join('') + `</tbody>`;
+
+  document.getElementById('tPrices').innerHTML =
+    `<thead><tr><th>Category</th><th class="r">Min</th><th class="r">Avg</th><th class="r">Max</th></tr></thead><tbody>` +
+    DS.cats.map((cat, i) => `<tr>
+      <td style="font-weight:600">${cat}</td>
+      <td class="td-r td-mono c-green">${usd(DS.minPrice[i])}</td>
+      <td class="td-r td-mono">${usd(DS.avgPrice[i])}</td>
+      <td class="td-r td-mono c-red">${usd(DS.maxPrice[i])}</td>
+    </tr>`).join('') + `</tbody>`;
+}
+
+/* ══════════════════════════════════════
+   SECTION 2
+══════════════════════════════════════ */
+function buildS2() {
+  Chart.defaults.plugins.legend.display = true;
+  const legendOpts = {
+    display: true,
+    labels: { color: '#e6edf3', font: { size: 11 }, padding: 14 },
+  };
+
+  new Chart(document.getElementById('cTier'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(TIER_STATS),
+      datasets: [
+        {
+          label: 'BM25',
+          data: Object.values(TIER_STATS).map(t => t.bm25),
+          backgroundColor: 'rgba(139,148,158,.5)',
+          borderColor: '#8b949e', borderWidth: 1, borderRadius: 3,
+        },
+        {
+          label: 'Bi-encoder',
+          data: Object.values(TIER_STATS).map(t => t.bienc),
+          backgroundColor: 'rgba(88,166,255,.55)',
+          borderColor: '#58a6ff', borderWidth: 1, borderRadius: 3,
+        },
+      ],
+    },
+    options: {
+      scales: {
+        x: { grid: { display: false } },
+        y: { min: 0.8, max: 1.02, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(2) } },
+      },
+      plugins: { legend: legendOpts },
+    },
+  });
+
+  new Chart(document.getElementById('cCategory'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(CAT_STATS),
+      datasets: [
+        {
+          label: 'BM25',
+          data: Object.values(CAT_STATS).map(c => c.bm25),
+          backgroundColor: 'rgba(139,148,158,.5)',
+          borderColor: '#8b949e', borderWidth: 1, borderRadius: 3,
+        },
+        {
+          label: 'Bi-encoder',
+          data: Object.values(CAT_STATS).map(c => c.bienc),
+          backgroundColor: 'rgba(88,166,255,.55)',
+          borderColor: '#58a6ff', borderWidth: 1, borderRadius: 3,
+        },
+      ],
+    },
+    options: {
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { min: 0.8, max: 1.02, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(2) } },
+      },
+      plugins: { legend: legendOpts },
+    },
+  });
+
+  Chart.defaults.plugins.legend.display = false;
+}
+
+/* ══════════════════════════════════════
+   SECTION 3
+══════════════════════════════════════ */
+function buildS3() {
+  const sorted = [...QUERIES].sort((a, b) => b.bienc - a.bienc);
+
+  const barColors = sorted.map(q => {
+    if (q.bienc > 0.9) return 'rgba(63,185,80,.80)';
+    if (q.bienc >= 0.5) return 'rgba(210,153,34,.80)';
+    return 'rgba(248,81,73,.75)';
+  });
+
+  new Chart(document.getElementById('cPerQuery'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(q => q.q.length > 14 ? q.q.slice(0, 14) + '…' : q.q),
+      datasets: [{
+        data: sorted.map(q => q.bienc),
+        backgroundColor: barColors,
+        borderWidth: 0, borderRadius: 2,
+      }],
+    },
+    options: {
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 55, font: { size: 9.5 } } },
+        y: { min: 0, max: 1.05, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(1) } },
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            title: items => sorted[items[0].dataIndex].q,
+            label: items => {
+              const q = sorted[items[0].dataIndex];
+              return [
+                `Bi-enc NDCG: ${f3(q.bienc)}`,
+                `BM25 NDCG:   ${f3(q.bm25)}`,
+                `Delta: ${q.imp >= 0 ? '+' : ''}${f3(q.imp)}`,
+                `Tier: ${q.tier} · ${q.cat}`,
+              ];
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const byImp = [...QUERIES].sort((a, b) => b.imp - a.imp);
+  const top5  = byImp.slice(0, 5);
+  const bot5  = byImp.slice(-5).reverse();
+
+  function qTable(rows) {
+    return `<thead><tr>
+      <th>Query</th><th>Tier</th>
+      <th class="r">BM25</th><th class="r">Bi-enc</th><th class="r">Delta</th>
+    </tr></thead><tbody>` +
+    rows.map(q => `<tr>
+      <td style="max-width:185px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+          title="${esc(q.q)}">${esc(q.q)}</td>
+      <td><span class="tier t-${q.tier}">${q.tier}</span></td>
+      <td class="td-r td-mono td-muted">${f3(q.bm25)}</td>
+      <td class="td-r td-mono c-blue">${f3(q.bienc)}</td>
+      <td class="td-r td-mono">${fmtDelta(q.imp)}</td>
+    </tr>`).join('') + `</tbody>`;
+  }
+
+  document.getElementById('tTop5').innerHTML = qTable(top5);
+  document.getElementById('tBot5').innerHTML = qTable(bot5);
+}
+
+/* ══════════════════════════════════════
+   SECTION 4 — Live Search
+══════════════════════════════════════ */
+const API_BM25  = 'http://localhost:8000';
+const API_BIENC = 'http://localhost:8002';
+
+const EXAMPLES = [
+  'wireless headphones', 'yoga mat', 'leather handbag',
+  'gaming laptop', 'face serum', 'running shoes',
+  'robot vacuum', 'waterproof jacket',
+];
+
+function buildS4() {
+  const chips = document.getElementById('qChips');
+  EXAMPLES.forEach(q => {
+    const el = document.createElement('span');
+    el.className = 'q-chip';
+    el.textContent = q;
+    el.onclick = () => { document.getElementById('qInput').value = q; runSearch(); };
+    chips.appendChild(el);
+  });
+  document.getElementById('qBtn').addEventListener('click', runSearch);
+  document.getElementById('qInput').addEventListener('keydown', e => e.key === 'Enter' && runSearch());
+}
+
+async function runSearch() {
+  const q = document.getElementById('qInput').value.trim();
+  if (!q) return;
+
+  const statusEl  = document.getElementById('qStatus');
+  const bm25Body  = document.getElementById('bm25Body');
+  const biencBody = document.getElementById('biencBody');
+  const bm25Meta  = document.getElementById('bm25Meta');
+  const biencMeta = document.getElementById('biencMeta');
+
+  const spinner = '<div style="text-align:center;padding:28px 0"><span class="spin"></span></div>';
+  bm25Body.innerHTML  = spinner;
+  biencBody.innerHTML = spinner;
+  bm25Meta.textContent  = '';
+  biencMeta.textContent = '';
+  statusEl.textContent  = 'fetching…';
+
+  const enc = encodeURIComponent(q);
+  const t0  = performance.now();
+
+  const [bRes, dRes] = await Promise.allSettled([
+    fetch(`${API_BM25}/search?q=${enc}&limit=10`).then(r  => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }),
+    fetch(`${API_BIENC}/search?q=${enc}&limit=10`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }),
+  ]);
+
+  const ms = Math.round(performance.now() - t0);
+
+  const bm25r  = bRes.status === 'fulfilled' ? (bRes.value.results  ?? []) : null;
+  const biencr = dRes.status === 'fulfilled' ? (dRes.value.results  ?? []) : null;
+
+  if (bm25r !== null) {
+    bm25Meta.textContent = `${bRes.value.total ?? bm25r.length} results · ${bRes.value.took_ms ?? '?'}ms server · ${ms}ms round-trip`;
+  } else {
+    bm25Body.innerHTML = `<div style="padding:16px;color:var(--red);font-size:12px;line-height:1.8">
+      Backend not running on port 8000<br>
+      <code>python3 -m uvicorn backend.server:app --port 8000</code>
+    </div>`;
+  }
+
+  if (biencr !== null) {
+    biencMeta.textContent = `${dRes.value.total ?? biencr.length} results · ${dRes.value.took_ms ?? '?'}ms server · ${ms}ms round-trip`;
+  } else {
+    biencBody.innerHTML = `<div style="padding:16px;color:var(--red);font-size:12px;line-height:1.8">
+      Backend not running on port 8002<br>
+      <code>python3 -m uvicorn backend.server_biencoder:app --port 8002</code>
+    </div>`;
+  }
+
+  const bMap = Object.fromEntries((bm25r  ?? []).map(r => [r.id, r.rank ?? 999]));
+  const dMap = Object.fromEntries((biencr ?? []).map(r => [r.id, r.rank ?? 999]));
+
+  function renderPanel(results, bodyEl, mode) {
+    if (!results) return;
+    if (!results.length) {
+      bodyEl.innerHTML = '<div class="placeholder">No results returned</div>';
+      return;
+    }
+    const scoreCol = mode === 'bm25' ? 'var(--muted)' : 'var(--blue)';
+    bodyEl.innerHTML = results.slice(0, 10).map(p => {
+      const mine  = p.rank ?? 999;
+      const other = mode === 'bm25' ? (dMap[p.id] ?? Infinity) : (bMap[p.id] ?? Infinity);
+      const hl    = mine < other ? (mode === 'bm25' ? 'hl-b' : 'hl-g') : '';
+      const score = typeof p.score === 'number'
+        ? (p.score > 2 ? p.score.toFixed(2) : p.score.toFixed(4)) : '—';
+      const price = p.price && p.price > 1 ? usd(p.price) : '';
+      return `<div class="res-row ${hl}">
+        <div class="res-rank">${mine}</div>
+        <div class="res-body">
+          <div class="res-name" title="${esc(p.name)}">${esc(p.name)}</div>
+          <div class="res-meta">
+            ${price ? `<span style="color:var(--yellow)">${price}</span>` : ''}
+            ${p.category ? `<span>${esc(p.category)}</span>` : ''}
+            ${p.rating ? `<span>${Number(p.rating).toFixed(1)}★</span>` : ''}
+          </div>
+        </div>
+        <div class="res-score" style="color:${scoreCol}">${score}</div>
+      </div>`;
+    }).join('');
+  }
+
+  renderPanel(bm25r,  bm25Body,  'bm25');
+  renderPanel(biencr, biencBody, 'bienc');
+
+  statusEl.innerHTML = (bm25r !== null || biencr !== null)
+    ? `<span style="color:var(--green)">✓</span> done (${ms}ms)`
+    : `<span style="color:var(--red)">✗ both backends offline</span>`;
+}
+
+/* ══════════════════════════════════════
+   SIDEBAR SCROLL TRACKING
+══════════════════════════════════════ */
+const SEC_IDS  = ['s1', 's2', 's3', 's4'];
+const SB_LINKS = document.querySelectorAll('.sb-a[href^="#"]');
+
+document.getElementById('mainContent').addEventListener('scroll', () => {
+  const st = document.getElementById('mainContent').scrollTop;
+  let active = 0;
+  SEC_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= st + 120) active = i;
+  });
+  SB_LINKS.forEach((l, i) => l.classList.toggle('active', i === active));
+}, { passive: true });
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+buildS1();
+buildS2();
+buildS3();
+buildS4();
+</script>
+</body>
+</html>

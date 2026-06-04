@@ -1,0 +1,12 @@
+# Day 2 — bi-encoder dense retrieval
+# Install: pip install -r backend/requirements_day2.txt
+
+# Day 1 deps (keep both servers runnable)
+fastapi>=0.100.0
+uvicorn[standard]>=0.20.0
+rank-bm25>=0.2.2
+
+# Dense retrieval
+sentence-transformers>=2.7.0
+faiss-cpu>=1.8.0            # swap for faiss-gpu if CUDA is available
+numpy>=1.24.0

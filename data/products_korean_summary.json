@@ -1,0 +1,50 @@
+{
+  "total_products": 5000,
+  "categories": {
+    "전자제품": {
+      "count": 1000,
+      "price_range": {
+        "min": 15700,
+        "max": 2976900,
+        "avg": 992686
+      },
+      "brand_count": 24
+    },
+    "패션": {
+      "count": 1000,
+      "price_range": {
+        "min": 10400,
+        "max": 595000,
+        "avg": 176254
+      },
+      "brand_count": 25
+    },
+    "홈": {
+      "count": 1000,
+      "price_range": {
+        "min": 3500,
+        "max": 398100,
+        "avg": 117603
+      },
+      "brand_count": 22
+    },
+    "스포츠": {
+      "count": 1000,
+      "price_range": {
+        "min": 6800,
+        "max": 599900,
+        "avg": 203384
+      },
+      "brand_count": 23
+    },
+    "뷰티": {
+      "count": 1000,
+      "price_range": {
+        "min": 3000,
+        "max": 197900,
+        "avg": 60619
+      },
+      "brand_count": 27
+    }
+  }
+}
