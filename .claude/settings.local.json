@@ -25,7 +25,16 @@
       "Bash(curl -s \"http://localhost:8002/search?q=wireless+headphones&limit=3\")",
       "Bash(curl -s \"http://localhost:8002/compare?q=running+shoes&limit=3\")",
       "Bash(curl -s \"http://localhost:8002/product/P-0001\")",
-      "Bash(lsof -ti:8002)"
+      "Bash(lsof -ti:8002)",
+      "WebSearch",
+      "Bash(pip show *)",
+      "Bash(uvicorn backend.hybrid_server:app --port 8003 --log-level warning)",
+      "Bash(echo \"Server starting, PID=$!\")",
+      "Bash(curl -s http://localhost:8003/health)",
+      "Bash(python3 -m uvicorn backend.hybrid_server:app --port 8003 --log-level warning)",
+      "Bash(echo \"PID=$!\")",
+      "Read(//tmp/**)",
+      "Bash(pkill -f \"hybrid_server\")"
     ]
   }
 }

@@ -1,0 +1,78 @@
+{
+  "total_count": 5000,
+  "in_stock_pct": 85.5,
+  "top_10_brands": [
+    {
+      "brand": "飞利浦",
+      "count": 104
+    },
+    {
+      "brand": "李宁",
+      "count": 93
+    },
+    {
+      "brand": "博朗",
+      "count": 91
+    },
+    {
+      "brand": "安踏",
+      "count": 88
+    },
+    {
+      "brand": "新百伦",
+      "count": 87
+    },
+    {
+      "brand": "彪马",
+      "count": 82
+    },
+    {
+      "brand": "松下",
+      "count": 79
+    },
+    {
+      "brand": "阿迪达斯",
+      "count": 76
+    },
+    {
+      "brand": "耐克",
+      "count": 75
+    },
+    {
+      "brand": "361°",
+      "count": 75
+    }
+  ],
+  "by_category": {
+    "electronics": {
+      "count": 1000,
+      "avg_price_cny": 4601.18,
+      "min_price_cny": 105,
+      "max_price_cny": 9964
+    },
+    "fashion": {
+      "count": 1000,
+      "avg_price_cny": 725.54,
+      "min_price_cny": 30,
+      "max_price_cny": 2984
+    },
+    "home_goods": {
+      "count": 1000,
+      "avg_price_cny": 865.32,
+      "min_price_cny": 50,
+      "max_price_cny": 3982
+    },
+    "sports": {
+      "count": 1000,
+      "avg_price_cny": 1138.99,
+      "min_price_cny": 42,
+      "max_price_cny": 2993
+    },
+    "beauty": {
+      "count": 1000,
+      "avg_price_cny": 309.71,
+      "min_price_cny": 19,
+      "max_price_cny": 798
+    }
+  }
+}

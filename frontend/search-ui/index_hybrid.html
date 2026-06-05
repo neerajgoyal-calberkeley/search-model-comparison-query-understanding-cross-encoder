@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 3 — Hybrid Search (BM25 + Bi-encoder, RRF)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #2563EB;
+      --blue-dark:  #1D4ED8;
+      --blue-tint:  #EFF6FF;
+      --green:      #059669;
+      --amber:      #F59E0B;
+      --amber-tint: #FFFBEB;
+      --red:        #DC2626;
+
+      --gray-50:  #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-300: #CBD5E1;
+      --gray-400: #94A3B8;
+      --gray-500: #64748B;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-900: #0F172A;
+
+      --radius-sm: 6px;
+      --radius:    10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-lg: 0 10px 24px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+                   "Apple SD Gothic Neo", "Noto Sans KR", Helvetica, Arial, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    .site-nav {
+      position: sticky; top: 0; z-index: 500;
+      height: 46px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(248,250,252,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 700; color: var(--gray-900);
+      text-decoration: none; letter-spacing: -.3px;
+    }
+    .nav-logo-icon {
+      width: 24px; height: 24px; background: var(--blue); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; color: var(--gray-500);
+      text-decoration: none; padding: 5px 12px; border-radius: 6px;
+      transition: color .15s, background .15s;
+    }
+    .nav-links a:hover  { color: var(--gray-900); background: var(--gray-100); }
+    .nav-links a.active { color: var(--blue);      background: var(--blue-tint); }
+
+    /* ── Header ── */
+    .site-header {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 46px;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1400px; margin: 0 auto; padding: 13px 24px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .logo {
+      font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+      color: var(--blue); white-space: nowrap; text-decoration: none;
+    }
+    .logo em { color: var(--gray-400); font-style: normal; font-weight: 400; font-size: 17px; }
+    .search-bar {
+      flex: 1; max-width: 700px; display: flex;
+      border: 2px solid var(--gray-300); border-radius: var(--radius);
+      overflow: hidden; transition: border-color .15s, box-shadow .15s;
+    }
+    .search-bar:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    .search-input {
+      flex: 1; height: 42px; padding: 0 14px; font-size: 15px;
+      border: none; outline: none; color: var(--gray-900); background: transparent;
+    }
+    .search-input::placeholder { color: var(--gray-400); }
+    .search-btn {
+      height: 42px; padding: 0 20px; background: var(--blue); color: #fff;
+      border: none; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: background .15s; white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--blue-dark); }
+    .search-btn svg { width: 15px; height: 15px; }
+    .header-count { margin-left: auto; font-size: 13px; color: var(--gray-400); white-space: nowrap; }
+    .header-count b { color: var(--gray-700); }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      background: #fff; border-bottom: 1px solid var(--gray-200);
+      position: sticky; top: 115px; z-index: 90;
+    }
+    .filter-inner {
+      max-width: 1400px; margin: 0 auto; padding: 9px 24px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .fg { display: flex; align-items: center; gap: 7px; }
+    .fl {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .5px; color: var(--gray-400); white-space: nowrap;
+    }
+    .fc {
+      height: 33px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+      font-size: 13px; color: var(--gray-700); background: #fff; outline: none;
+      transition: border-color .15s;
+    }
+    .fc:focus { border-color: var(--blue); }
+    .f-select {
+      padding: 0 26px 0 9px; -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath fill='%2394A3B8' d='M0 0l5 7 5-7z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 8px center;
+      cursor: pointer; min-width: 130px;
+    }
+    .f-num { padding: 0 9px; width: 90px; }
+    .f-num::-webkit-outer-spin-button, .f-num::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .dash { color: var(--gray-400); font-size: 12px; }
+    .rating-wrap { display: flex; align-items: center; gap: 8px; }
+    #ratingSlider {
+      -webkit-appearance: none; width: 100px; height: 4px; border-radius: 2px;
+      background: linear-gradient(to right, var(--blue) var(--fill,0%), var(--gray-200) var(--fill,0%));
+      outline: none; cursor: pointer;
+    }
+    #ratingSlider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; background: var(--blue);
+      border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(37,99,235,.35); cursor: pointer;
+    }
+    #ratingSlider::-moz-range-thumb {
+      width: 16px; height: 16px; background: var(--blue);
+      border: 2px solid #fff; border-radius: 50%; cursor: pointer;
+    }
+    .rating-lbl { font-size: 12.5px; font-weight: 700; color: var(--blue); min-width: 34px; }
+    .fdiv { width: 1px; height: 26px; background: var(--gray-200); flex-shrink: 0; }
+
+    /* Mode toggle */
+    .mode-toggle {
+      display: flex; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); overflow: hidden;
+    }
+    .mode-btn {
+      height: 31px; padding: 0 13px; border: none; border-right: 1px solid var(--gray-300);
+      font-size: 12.5px; font-weight: 600; color: var(--gray-500); background: #fff;
+      cursor: pointer; transition: background .12s, color .12s; white-space: nowrap;
+    }
+    .mode-btn:last-child { border-right: none; }
+    .mode-btn:hover:not(:disabled) { background: var(--gray-50); color: var(--gray-700); }
+    .mode-btn.active { background: var(--blue); color: #fff; }
+    .mode-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .filter-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .clear-btn {
+      height: 33px; padding: 0 12px; background: none;
+      border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+      font-size: 12.5px; color: var(--gray-500); cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s; white-space: nowrap;
+    }
+    .clear-btn:hover { border-color: var(--red); color: var(--red); background: #FEF2F2; }
+
+    /* ── Pills ── */
+    .pill-row {
+      max-width: 1400px; margin: 0 auto; padding: 0 24px 10px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .pill-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--gray-400); white-space: nowrap; }
+    .q-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 12px;
+      background: var(--blue-tint); color: var(--blue); border: 1px solid #BFDBFE;
+      border-radius: 999px; font-size: 12.5px; font-weight: 600; animation: pillIn .15s ease;
+    }
+    @keyframes pillIn { from { opacity:0; transform:scale(.85); } to { opacity:1; transform:scale(1); } }
+    .pill-x { background:none; border:none; color:#93C5FD; cursor:pointer; font-size:16px; line-height:1; padding:0 1px; transition:color .12s; }
+    .pill-x:hover { color: var(--blue-dark); }
+
+    /* ── Main ── */
+    main { max-width: 1400px; margin: 0 auto; padding: 22px 24px 56px; }
+    .results-bar { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; min-height:20px; }
+    .results-summary { font-size: 13.5px; color: var(--gray-500); }
+    .results-summary b { color: var(--gray-900); font-weight: 700; }
+    .results-summary i { font-style: normal; color: var(--gray-700); }
+    .results-time { font-size: 12px; color: var(--gray-400); }
+
+    /* ── Grid ── */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 15px; }
+
+    /* ── Card ── */
+    .card {
+      background: #fff; border: 1.5px solid var(--gray-200); border-radius: var(--radius-lg);
+      padding: 17px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+      transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+    .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+    .card--disagree { border-color: var(--amber) !important; border-width: 2px; }
+
+    .card-top { display: flex; align-items: center; gap: 6px; }
+    .card-top .rank-tag { margin-left: auto; }
+
+    .cat-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 3px 8px; border-radius: 999px; }
+    .cat-Electronics { background: #DBEAFE; color: #1D4ED8; }
+    .cat-Fashion     { background: #F3E8FF; color: #7C3AED; }
+    .cat-Home        { background: #FEF3C7; color: #B45309; }
+    .cat-Sports      { background: #DCFCE7; color: #15803D; }
+    .cat-Beauty      { background: #FCE7F3; color: #BE185D; }
+    .cat-default     { background: var(--gray-100); color: var(--gray-600); }
+
+    /* Source badge */
+    .src-badge { font-size: 9.5px; font-weight: 700; letter-spacing: .4px; padding: 3px 7px; border-radius: 999px; }
+    .src-both  { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
+    .src-bm25  { background: var(--gray-100); color: var(--gray-500); border: 1px solid var(--gray-200); }
+    .src-dense { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+
+    .rank-tag { font-size: 11px; font-weight: 700; color: var(--gray-300); }
+    .card-name { font-size: 14px; font-weight: 700; color: var(--gray-900); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-meta { font-size: 12px; color: var(--gray-500); }
+    .card-meta .sep { color: var(--gray-300); margin: 0 3px; }
+    .card-stars { display: flex; align-items: center; gap: 5px; }
+    .star-row { display: inline-flex; gap: 1px; }
+    .star-svg { width: 13px; height: 13px; display: inline-block; }
+    .review-count { font-size: 11.5px; color: var(--gray-400); }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
+    .tag { font-size: 10.5px; padding: 2px 6px; background: var(--gray-100); color: var(--gray-500); border-radius: 4px; }
+
+    /* Rank chips */
+    .rank-chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .rank-chip { font-size: 10px; font-weight: 600; padding: 2px 7px; background: var(--gray-100); color: var(--gray-500); border: 1px solid var(--gray-200); border-radius: 4px; }
+    .rank-chip--warn { background: var(--amber-tint); color: #92400E; border-color: #FDE68A; }
+
+    /* Card footer */
+    .card-footer { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--gray-100); display: flex; align-items: flex-end; justify-content: space-between; }
+    .card-price { font-size: 21px; font-weight: 800; color: var(--green); line-height: 1; }
+    .score-block { text-align: right; }
+    .score-lbl { display: block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-400); }
+    .score-val { font-size: 13px; font-weight: 700; }
+    .score-high { color: var(--green); }
+    .score-mid  { color: var(--amber); }
+    .score-low  { color: var(--gray-400); }
+
+    .oos { position: absolute; top: 12px; right: -28px; background: var(--red); color: #fff; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 3px 34px; transform: rotate(35deg); }
+
+    /* Skeleton */
+    .skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 15px; }
+    .skel-card { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 17px; display: flex; flex-direction: column; gap: 11px; }
+    .skel { border-radius: 4px; background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%); background-size: 300% 100%; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* States */
+    .state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 24px; text-align: center; gap: 13px; }
+    .state-icon { font-size: 50px; line-height: 1; }
+    .state-title { font-size: 21px; font-weight: 700; color: var(--gray-700); }
+    .state-body { font-size: 14px; color: var(--gray-500); max-width: 420px; line-height: 1.65; }
+    .hints { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .hint { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--gray-300); font-size: 13px; color: var(--gray-600); cursor: pointer; transition: background .13s, border-color .13s, color .13s; }
+    .hint:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+    code { font-family: ui-monospace, "Cascadia Code", monospace; background: var(--gray-100); padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .header-inner { padding: 11px 16px; }
+      .logo em, .header-count { display: none; }
+      .filter-inner { padding: 9px 16px; gap: 10px; }
+      .fdiv { display: none; }
+      main { padding: 16px 16px 48px; }
+    }
+    @media (max-width: 480px) {
+      .search-btn span { display: none; }
+      .search-btn { padding: 0 14px; }
+      .mode-btn { padding: 0 9px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="site-nav">
+  <a class="nav-logo" href="../landing/index.html">
+    <div class="nav-logo-icon">⚡</div>
+    CoupangSearch
+  </a>
+  <div class="nav-links">
+    <a href="index_hybrid.html" class="active">Hybrid UI</a>
+    <a href="index_biencoder.html">Bi-encoder UI</a>
+    <a href="index.html">BM25 UI</a>
+    <a href="../inspector-ui/index.html">Inspector</a>
+    <a href="../landing/index.html">About</a>
+  </div>
+</nav>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">Coupang<em>Search</em></a>
+    <form class="search-bar" id="searchForm" role="search">
+      <input id="searchInput" class="search-input" type="search"
+             placeholder="搜索商品… (例: 无线耳机, 运动鞋, 护肤品)"
+             autocomplete="off" spellcheck="false" aria-label="Search products" />
+      <button class="search-btn" type="submit" aria-label="Search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="18" y2="18"/>
+        </svg>
+        <span id="searchBtnLabel">搜索</span>
+      </button>
+    </form>
+    <div class="header-count" id="headerCount" aria-live="polite"></div>
+  </div>
+  <div id="pillRow" class="pill-row" hidden aria-live="polite" aria-label="Detected filters"></div>
+</header>
+
+<!-- Filter bar -->
+<div class="filter-bar" role="complementary" aria-label="Search filters">
+  <div class="filter-inner">
+
+    <div class="fg">
+      <span class="fl">Mode</span>
+      <div class="mode-toggle" role="group" aria-label="Retrieval mode">
+        <button class="mode-btn" data-mode="bm25"   type="button">BM25</button>
+        <button class="mode-btn" data-mode="dense"  type="button">Dense</button>
+        <button class="mode-btn active" data-mode="hybrid" type="button">Hybrid</button>
+      </div>
+    </div>
+
+    <div class="fdiv"></div>
+
+    <div class="fg">
+      <span class="fl">Category</span>
+      <select class="fc f-select" id="catFilter" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+
+    <div class="fdiv"></div>
+
+    <div class="fg">
+      <span class="fl">Price</span>
+      <input class="fc f-num" id="minPrice" type="number" placeholder="Min" min="0" aria-label="Min price" />
+      <span class="dash">–</span>
+      <input class="fc f-num" id="maxPrice" type="number" placeholder="Max" min="0" aria-label="Max price" />
+    </div>
+
+    <div class="fdiv"></div>
+
+    <div class="fg">
+      <span class="fl">Min rating</span>
+      <div class="rating-wrap">
+        <input type="range" id="ratingSlider" min="0" max="5" step="0.5" value="0" aria-label="Minimum rating" />
+        <span class="rating-lbl" id="ratingLbl">Any</span>
+      </div>
+    </div>
+
+    <div class="filter-right">
+      <div class="fg">
+        <span class="fl">Dataset</span>
+        <select class="fc f-select" id="datasetSel" aria-label="Dataset" style="min-width:165px">
+          <option value="zh">🇨🇳 Mandarin (Day 3)</option>
+          <option value="ko">🇰🇷 Korean (Day 2)</option>
+          <option value="en">🇺🇸 English (Day 1)</option>
+        </select>
+      </div>
+      <button class="clear-btn" id="clearBtn" type="button">Clear filters</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Main -->
+<main>
+  <div class="results-bar" id="resultsBar" hidden>
+    <div class="results-summary" id="resultsSummary" aria-live="polite"></div>
+    <div class="results-time"    id="resultsTime"></div>
+  </div>
+  <div id="stage"></div>
+</main>
+
+<script>
+'use strict';
+
+/* ── Dataset config ── */
+const DATASETS = {
+  zh: {
+    port:        8003,
+    allowed:     ['bm25', 'dense', 'hybrid'],
+    defaultMode: 'hybrid',
+    placeholder: '搜索商品… (例: 无线耳机, 运动鞋, 护肤品)',
+    btnLabel:    '搜索',
+    categories:  null,   // fetched from /categories at startup
+    hints:       ['无线耳机', '运动鞋', '护肤品', '笔记本电脑', '充电宝', '瑜伽垫', '手机壳', '厨具'],
+    currency:    '¥',
+    locale:      'zh-CN',
+  },
+  ko: {
+    port:        8001,
+    allowed:     ['dense'],
+    defaultMode: 'dense',
+    placeholder: '검색어 입력… (예: 노트북, 무선 이어폰)',
+    btnLabel:    '검색',
+    categories:  ['전자제품', '패션', '홈', '스포츠', '뷰티'],
+    hints:       ['무선 이어폰', '5만원 이하 요가매트', '스킨케어', '노트북 가방', '주방 도구'],
+    currency:    '₩',
+    locale:      'ko-KR',
+  },
+  en: {
+    port:        8000,
+    allowed:     ['bm25'],
+    defaultMode: 'bm25',
+    placeholder: 'Search products… (e.g. laptop, headphones)',
+    btnLabel:    'Search',
+    categories:  ['Electronics', 'Fashion', 'Home', 'Sports', 'Beauty'],
+    hints:       ['wireless headphones', 'running shoes', 'skincare set', 'laptop stand', 'kitchen tools'],
+    currency:    '$',
+    locale:      'en-US',
+  },
+};
+
+let currentDataset = 'zh';
+let currentMode    = 'hybrid';
+const LIMIT        = 100;
+
+/* ── DOM ── */
+const searchForm     = document.getElementById('searchForm');
+const searchInput    = document.getElementById('searchInput');
+const searchBtnLabel = document.getElementById('searchBtnLabel');
+const catFilter      = document.getElementById('catFilter');
+const minPriceEl     = document.getElementById('minPrice');
+const maxPriceEl     = document.getElementById('maxPrice');
+const ratingSlider   = document.getElementById('ratingSlider');
+const ratingLbl      = document.getElementById('ratingLbl');
+const clearBtn       = document.getElementById('clearBtn');
+const datasetSel     = document.getElementById('datasetSel');
+const stage          = document.getElementById('stage');
+const resultsBar     = document.getElementById('resultsBar');
+const resultsSummary = document.getElementById('resultsSummary');
+const resultsTime    = document.getElementById('resultsTime');
+const headerCount    = document.getElementById('headerCount');
+const pillRow        = document.getElementById('pillRow');
+const modeBtns       = [...document.querySelectorAll('.mode-btn')];
+
+/* ── Query parse state ── */
+let extractedFilters = {};
+let extractedPills   = [];
+let suppressedKeys   = new Set();
+let _cleanQuery      = '';
+
+/* ── Language-aware query parsers ── */
+const ZH_CATS = [
+  { words:['电子','手机','电脑','耳机','充电','平板'], cat:'电子产品', label:'电子产品' },
+  { words:['服装','鞋','包','时尚','衣'],              cat:'时尚',     label:'时尚'     },
+  { words:['家居','厨具','家具','家电'],                cat:'家居',     label:'家居'     },
+  { words:['运动','健身','瑜伽','户外'],                cat:'运动',     label:'运动'     },
+  { words:['美容','护肤','化妆','彩妆'],                cat:'美容',     label:'美容'     },
+];
+const KO_CATS = [
+  { words:['전자제품','노트북','헤드폰'], cat:'전자제품', label:'전자제품' },
+  { words:['패션','신발','가방'],          cat:'패션',     label:'패션'     },
+  { words:['홈','주방','침구'],            cat:'홈',       label:'홈/생활'  },
+  { words:['스포츠','운동','요가'],        cat:'스포츠',   label:'스포츠'   },
+  { words:['뷰티','화장품','스킨케어'],    cat:'뷰티',     label:'뷰티'     },
+];
+
+function parseQuery(rawQ) {
+  let q = rawQ;
+  const filters = {}, pills = [];
+
+  if (currentDataset === 'zh') {
+    let m = q.match(/(\d+(?:\.\d+)?)元以下/);
+    if (m) { filters.max_price = +m[1]; pills.push({ label:`最多 ¥${m[1]}`, key:'max_price' }); q = q.replace(m[0],'').trim(); }
+    m = q.match(/(\d+(?:\.\d+)?)元以上/);
+    if (m) { filters.min_price = +m[1]; pills.push({ label:`最少 ¥${m[1]}`, key:'min_price' }); q = q.replace(m[0],'').trim(); }
+    for (const { words, cat, label } of ZH_CATS) {
+      if (words.some(w => q.includes(w))) { filters.category = cat; pills.push({ label:`类别: ${label}`, key:'category' }); break; }
+    }
+  } else if (currentDataset === 'ko') {
+    let m = q.match(/(\d+(?:\.\d+)?)만원\s*이하/);
+    if (m) { filters.max_price = Math.round(+m[1]*10000); pills.push({ label:`최대 ₩${filters.max_price.toLocaleString('ko-KR')}`, key:'max_price' }); q = q.replace(m[0],'').trim(); }
+    m = q.match(/(\d+(?:\.\d+)?)만원\s*이상/);
+    if (m) { filters.min_price = Math.round(+m[1]*10000); pills.push({ label:`최소 ₩${filters.min_price.toLocaleString('ko-KR')}`, key:'min_price' }); q = q.replace(m[0],'').trim(); }
+    for (const { words, cat, label } of KO_CATS) {
+      if (words.some(w => q.includes(w))) { filters.category = cat; pills.push({ label:`카테고리: ${label}`, key:'category' }); break; }
+    }
+  } else {
+    let m = q.match(/under\s+\$?(\d+)/i);
+    if (m) { filters.max_price = +m[1]; pills.push({ label:`Max $${m[1]}`, key:'max_price' }); q = q.replace(m[0],'').trim(); }
+    m = q.match(/over\s+\$?(\d+)/i);
+    if (m) { filters.min_price = +m[1]; pills.push({ label:`Min $${m[1]}`, key:'min_price' }); q = q.replace(m[0],'').trim(); }
+  }
+
+  return { cleanQuery: q.trim() || rawQ.trim(), filters, pills };
+}
+
+/* ── Pills ── */
+function renderPills() {
+  if (!extractedPills.length) { pillRow.hidden = true; return; }
+  pillRow.hidden = false;
+  pillRow.innerHTML = `<span class="pill-label">Detected</span>` +
+    extractedPills.map(p =>
+      `<span class="q-pill" data-key="${esc(p.key)}">${esc(p.label)}<button class="pill-x" aria-label="Remove ${esc(p.label)}">×</button></span>`
+    ).join('');
+  pillRow.querySelectorAll('.pill-x').forEach(btn =>
+    btn.addEventListener('click', () => dismissPill(btn.closest('.q-pill').dataset.key))
+  );
+}
+function dismissPill(key) {
+  suppressedKeys.add(key);
+  delete extractedFilters[key];
+  extractedPills = extractedPills.filter(p => p.key !== key);
+  if (key === 'category')  catFilter.value  = '';
+  if (key === 'min_price') minPriceEl.value = '';
+  if (key === 'max_price') maxPriceEl.value = '';
+  renderPills();
+  doSearch(true, true);
+}
+
+/* ── Mode toggle ── */
+function updateModeToggle() {
+  const allowed = DATASETS[currentDataset].allowed;
+  modeBtns.forEach(btn => {
+    const ok = allowed.includes(btn.dataset.mode);
+    btn.disabled = !ok;
+    btn.classList.toggle('active', btn.dataset.mode === currentMode);
+  });
+}
+
+/* ── Categories ── */
+async function loadCategories() {
+  const cfg = DATASETS[currentDataset];
+  catFilter.innerHTML = '<option value="">All categories</option>';
+  let cats = cfg.categories;
+  if (!cats) {
+    try {
+      const res = await fetch(`http://localhost:${cfg.port}/categories`);
+      if (res.ok) cats = await res.json();
+    } catch { cats = []; }
+  }
+  (cats || []).forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    catFilter.appendChild(o);
+  });
+}
+
+/* ── Slider ── */
+function syncSlider() {
+  const v = parseFloat(ratingSlider.value);
+  ratingSlider.style.setProperty('--fill', (v / 5 * 100).toFixed(1) + '%');
+  ratingLbl.textContent = v === 0 ? 'Any' : v.toFixed(1) + ' ★';
+}
+syncSlider();
+
+/* ── Stars ── */
+function starIcon(fill) {
+  const amber = '#F59E0B', gray = '#E2E8F0';
+  const half  = fill >= 0.5 && fill < 1;
+  const id    = 'h' + Math.random().toString(36).slice(2);
+  if (half) return `<svg class="star-svg" viewBox="0 0 16 16"><defs><linearGradient id="${id}"><stop offset="50%" stop-color="${amber}"/><stop offset="50%" stop-color="${gray}"/></linearGradient></defs><polygon points="8,1.5 10,6 15,6.5 11.5,10 12.5,15 8,12.5 3.5,15 4.5,10 1,6.5 6,6" fill="url(#${id})"/></svg>`;
+  return `<svg class="star-svg" viewBox="0 0 16 16"><polygon points="8,1.5 10,6 15,6.5 11.5,10 12.5,15 8,12.5 3.5,15 4.5,10 1,6.5 6,6" fill="${fill >= 1 ? amber : gray}"/></svg>`;
+}
+function renderStars(rating) {
+  let h = '<span class="star-row" aria-hidden="true">';
+  for (let i = 1; i <= 5; i++) h += starIcon(Math.max(0, Math.min(1, rating - (i - 1))));
+  return h + '</span>';
+}
+
+/* ── Helpers ── */
+function fmtPrice(n) {
+  const { currency, locale } = DATASETS[currentDataset];
+  return currency + Math.round(n).toLocaleString(locale);
+}
+function fmtNum(n) { return n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/,'') + 'k' : String(n); }
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+const CAT_CLS = {
+  Electronics:'Electronics', Fashion:'Fashion', Home:'Home', Sports:'Sports', Beauty:'Beauty',
+  '전자제품':'Electronics', '패션':'Fashion', '홈':'Home', '스포츠':'Sports', '뷰티':'Beauty',
+  '电子产品':'Electronics', '时尚':'Fashion', '家居':'Home', '运动':'Sports', '美容':'Beauty',
+};
+function catCls(c)    { return 'cat-' + (CAT_CLS[c] || 'default'); }
+function scoreClass(v){ return v >= 70 ? 'score-high' : v >= 40 ? 'score-mid' : 'score-low'; }
+function scoreLabel(m){ return m === 'hybrid' ? 'RRF Score' : m === 'dense' ? 'Similarity' : 'BM25 Score'; }
+
+/* ── Source badge ── */
+function sourceBadge(src) {
+  if (src === 'both')       return '<span class="src-badge src-both">Both</span>';
+  if (src === 'bm25_only')  return '<span class="src-badge src-bm25">BM25 only</span>';
+  if (src === 'dense_only') return '<span class="src-badge src-dense">Semantic only</span>';
+  return '';
+}
+
+/* ── Rank chips (show BM25/Dense ranks + disagreement warning) ── */
+function rankChips(br, dr) {
+  if (br == null && dr == null) return '';
+  const parts = [];
+  if (br != null) parts.push(`<span class="rank-chip">BM25 #${br}</span>`);
+  if (dr != null) parts.push(`<span class="rank-chip">Dense #${dr}</span>`);
+  if (br != null && dr != null && Math.abs(br - dr) > 10)
+    parts.push('<span class="rank-chip rank-chip--warn" title="Algorithms disagree by more than 10 positions">≠ disagree</span>');
+  return `<div class="rank-chips">${parts.join('')}</div>`;
+}
+
+/* ── Score normalization — each column uses its own field and its own max ──
+   Dense  → embedding_score × 100  (cosine similarity is already [0,1])
+   BM25   → (bm25_score  / column_max) × 100
+   Hybrid → (rrf_score   / column_max) × 100
+   Rank 1 in each column always displays ~100; lower ranks scale proportionally.
+── */
+function normalizeScores(results, mode) {
+  if (mode === 'dense') {
+    results.forEach(r => { r._score = (r.embedding_score ?? 0) * 100; });
+    return;
+  }
+  if (mode === 'hybrid') {
+    const maxRrf = Math.max(...results.map(r => r.rrf_score ?? 0), 1e-9);
+    results.forEach(r => { r._score = (r.rrf_score ?? 0) / maxRrf * 100; });
+    return;
+  }
+  // bm25
+  const maxBm25 = Math.max(...results.map(r => r.bm25_score ?? 0), 1e-9);
+  results.forEach(r => { r._score = (r.bm25_score ?? 0) / maxBm25 * 100; });
+}
+
+/* ── Card ── */
+function renderCard(p, rank, mode) {
+  const disagree = p.bm25_rank != null && p.dense_rank != null && Math.abs(p.bm25_rank - p.dense_rank) > 10;
+  const tags     = (p.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const score    = (p._score ?? 0).toFixed(1);
+  return `<article class="card${disagree ? ' card--disagree' : ''}" aria-label="${esc(p.name)}">
+    ${p.in_stock ? '' : '<div class="oos">Out of stock</div>'}
+    <div class="card-top">
+      <span class="cat-badge ${catCls(p.category)}">${esc(p.category)}</span>
+      ${sourceBadge(p.source)}
+      <span class="rank-tag" aria-label="Rank ${rank}">#${rank}</span>
+    </div>
+    <div class="card-name" title="${esc(p.name)}">${esc(p.name)}</div>
+    <div class="card-meta">${esc(p.brand)}<span class="sep">·</span>${esc(p.subcategory)}</div>
+    <div class="card-stars">
+      ${renderStars(p.rating)}
+      <span class="review-count">${p.rating.toFixed(1)} (${fmtNum(p.review_count || 0)})</span>
+    </div>
+    ${tags ? `<div class="card-tags">${tags}</div>` : ''}
+    ${rankChips(p.bm25_rank, p.dense_rank)}
+    <div class="card-footer">
+      <div class="card-price">${fmtPrice(p.price)}</div>
+      <div class="score-block">
+        <span class="score-lbl">${scoreLabel(mode)}</span>
+        <span class="score-val ${scoreClass(p._score ?? 0)}">${score}</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ── Skeleton ── */
+function showLoading() {
+  resultsBar.hidden = true;
+  headerCount.innerHTML = '';
+  stage.innerHTML = `<div class="skeleton-grid">${
+    Array.from({ length: 9 }, (_, i) => `
+      <div class="skel-card">
+        <div class="skel" style="height:15px;width:${45+(i%3)*12}%"></div>
+        <div class="skel" style="height:13px;width:${75+(i%2)*10}%"></div>
+        <div class="skel" style="height:13px;width:55%"></div>
+        <div class="skel" style="height:11px;width:62%"></div>
+        <div class="skel" style="height:10px;width:50%;margin-top:2px"></div>
+        <div class="skel" style="height:20px;width:42%;margin-top:6px"></div>
+      </div>`).join('')
+  }</div>`;
+}
+
+/* ── Initial state ── */
+function showInitial() {
+  resultsBar.hidden = true;
+  headerCount.innerHTML = '';
+  extractedFilters = {}; extractedPills = []; suppressedKeys.clear();
+  renderPills();
+  const cfg = DATASETS[currentDataset];
+  const modeDesc = {
+    hybrid: 'BM25 + Bi-encoder fused with RRF (k=60)',
+    dense:  'Bi-encoder cosine similarity (FAISS)',
+    bm25:   'Field-weighted BM25 with jieba tokenisation',
+  }[currentMode] || currentMode;
+  const dsLabel = { zh:'Mandarin Chinese', ko:'Korean', en:'English' }[currentDataset];
+  stage.innerHTML = `
+    <div class="state">
+      <div class="state-icon">🔀</div>
+      <div class="state-title">Day 3 — Hybrid Search (BM25 + Bi-encoder, RRF)</div>
+      <div class="state-body">
+        <strong>${modeDesc}</strong><br><br>
+        Searching ${dsLabel} product data.<br>
+        Click a suggestion below or type to start.
+      </div>
+      <div class="hints">${cfg.hints.map(h =>
+        `<span class="hint" role="button" tabindex="0" data-q="${esc(h)}">${esc(h)}</span>`
+      ).join('')}</div>
+    </div>`;
+  stage.querySelectorAll('.hint').forEach(chip => {
+    const go = () => { searchInput.value = chip.dataset.q; suppressedKeys.clear(); doSearch(true); };
+    chip.addEventListener('click', go);
+    chip.addEventListener('keydown', e => (e.key==='Enter'||e.key===' ') && go());
+  });
+}
+
+/* ── Error / Empty ── */
+function showError(msg) {
+  resultsBar.hidden = true; headerCount.innerHTML = '';
+  stage.innerHTML = `
+    <div class="state">
+      <div class="state-icon">⚠️</div>
+      <div class="state-title">Backend unreachable</div>
+      <div class="state-body">
+        ${esc(msg)}<br><br>
+        Start the hybrid server:<br>
+        <code>uvicorn backend.hybrid_server:app --port ${DATASETS[currentDataset].port}</code>
+      </div>
+    </div>`;
+}
+function showEmpty(q) {
+  resultsBar.hidden = false;
+  resultsSummary.innerHTML = `<b>No results</b> — "<i>${esc(q)}</i>"`;
+  resultsTime.textContent = ''; headerCount.innerHTML = '';
+  stage.innerHTML = `<div class="state"><div class="state-icon">🕳️</div><div class="state-title">No results found</div><div class="state-body">Try a different query or adjust your filters.</div></div>`;
+}
+
+/* ── Client-side filter (hybrid server has no filter params) ── */
+function applyFilters(results) {
+  const cat  = catFilter.value || extractedFilters.category || '';
+  const minP = minPriceEl.value !== '' ? +minPriceEl.value : (extractedFilters.min_price ?? -Infinity);
+  const maxP = maxPriceEl.value !== '' ? +maxPriceEl.value : (extractedFilters.max_price ??  Infinity);
+  const minR = +ratingSlider.value || 0;
+  return results.filter(r =>
+    (!cat  || r.category === cat) &&
+    r.price  >= minP &&
+    r.price  <= maxP &&
+    r.rating >= minR
+  );
+}
+
+/* ── Show results ── */
+function showResults(data, rawQ, mode) {
+  const raw      = data.results || [];
+  const filtered = applyFilters(raw);
+  normalizeScores(filtered, mode);
+
+  resultsBar.hidden = false;
+  const shown = filtered.length;
+  const note  = raw.length < (data.total ?? raw.length) ? ` — top ${raw.length} fetched` : '';
+  resultsSummary.innerHTML = `"<i>${esc(rawQ)}</i>" — <b>${shown.toLocaleString()} results</b>${note}`;
+  resultsTime.textContent  = `${data.took_ms} ms`;
+  headerCount.innerHTML    = `<b>${shown.toLocaleString()}</b> results`;
+
+  if (!shown) { showEmpty(rawQ); return; }
+  stage.innerHTML = `<div class="grid">${filtered.map((p, i) => renderCard(p, i + 1, mode)).join('')}</div>`;
+}
+
+/* ── Build URL ── */
+function buildURL() {
+  const { port } = DATASETS[currentDataset];
+  const q = _cleanQuery || searchInput.value.trim();
+  // encodeURIComponent is used explicitly so Chinese characters like "无线耳机"
+  // are percent-encoded (%E6%97%A0…) and survive the round-trip to FastAPI.
+  // mode and limit are always ASCII so they don't need encoding.
+  return `http://localhost:${port}/search?q=${encodeURIComponent(q)}&limit=${LIMIT}&mode=${currentMode}`;
+}
+
+/* ── Fetch ── */
+let debounce  = null;
+let lastQuery = '';
+
+async function doSearch(immediate = false, skipParse = false) {
+  const rawQ = searchInput.value.trim();
+  if (!rawQ) { showInitial(); return; }
+
+  if (!skipParse) {
+    const { cleanQuery, filters, pills } = parseQuery(rawQ);
+    _cleanQuery = cleanQuery; extractedFilters = {}; extractedPills = [];
+    for (const pill of pills) {
+      if (!suppressedKeys.has(pill.key)) {
+        extractedFilters[pill.key] = filters[pill.key];
+        extractedPills.push(pill);
+      }
+    }
+  }
+  renderPills();
+
+  lastQuery = rawQ;
+  const snapMode = currentMode;
+  showLoading();
+
+  try {
+    const res  = await fetch(buildURL());
+    if (!res.ok) throw new Error(`HTTP ${res.status} – ${res.statusText}`);
+    const data = await res.json();
+    if (searchInput.value.trim() !== lastQuery) return;
+    showResults(data, rawQ, snapMode);
+  } catch (err) {
+    if (searchInput.value.trim() === lastQuery) showError(err.message);
+  }
+}
+
+function schedule() { clearTimeout(debounce); debounce = setTimeout(doSearch, 280); }
+
+/* ── Dataset switch ── */
+async function switchDataset(ds) {
+  currentDataset = ds;
+  const cfg = DATASETS[ds];
+  if (!cfg.allowed.includes(currentMode)) currentMode = cfg.defaultMode;
+
+  searchInput.placeholder    = cfg.placeholder;
+  searchBtnLabel.textContent = cfg.btnLabel;
+  searchInput.value = '';
+  _cleanQuery = ''; extractedFilters = {}; extractedPills = [];
+  suppressedKeys.clear();
+  catFilter.value = ''; minPriceEl.value = ''; maxPriceEl.value = '';
+  ratingSlider.value = '0'; syncSlider();
+  renderPills();
+  updateModeToggle();
+  await loadCategories();
+  showInitial();
+}
+
+/* ── Events ── */
+searchForm.addEventListener('submit', e => { e.preventDefault(); clearTimeout(debounce); doSearch(true); });
+searchInput.addEventListener('input', () => { suppressedKeys.clear(); schedule(); });
+
+modeBtns.forEach(btn => btn.addEventListener('click', () => {
+  if (btn.disabled) return;
+  currentMode = btn.dataset.mode;
+  modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
+  if (searchInput.value.trim()) doSearch(true); else showInitial();
+}));
+
+datasetSel.addEventListener('change', () => switchDataset(datasetSel.value));
+
+[catFilter, minPriceEl, maxPriceEl].forEach(el =>
+  el.addEventListener('change', () => { clearTimeout(debounce); doSearch(true); })
+);
+ratingSlider.addEventListener('input', () => { syncSlider(); schedule(); });
+
+clearBtn.addEventListener('click', () => {
+  catFilter.value = ''; minPriceEl.value = ''; maxPriceEl.value = '';
+  ratingSlider.value = '0'; syncSlider();
+  extractedFilters = {}; extractedPills = []; suppressedKeys.clear();
+  renderPills();
+  if (searchInput.value.trim()) doSearch(true, true);
+});
+
+/* ── Init ── */
+updateModeToggle();
+loadCategories().then(() => showInitial());
+</script>
+</body>
+</html>

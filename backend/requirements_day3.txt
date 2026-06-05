@@ -1,0 +1,17 @@
+# Day 3 — Hybrid BM25 + Bi-encoder + RRF backend
+# Install: pip install -r backend/requirements_day3.txt
+
+# Day 1 deps
+fastapi>=0.100.0
+uvicorn[standard]>=0.20.0
+rank-bm25>=0.2.2
+
+# Day 2 deps
+sentence-transformers>=2.7.0
+faiss-cpu>=1.8.0
+numpy>=1.24.0
+
+# Day 3: Chinese tokenisation for BM25
+# jieba.cut() segments "无线耳机" → ["无线", "耳机"]
+# Without this, BM25 treats the whole phrase as one unseen token → score = 0
+jieba>=0.42

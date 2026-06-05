@@ -1,0 +1,602 @@
+[
+  {
+    "id": "zh_e01",
+    "query": "耳机",
+    "category": "electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e02",
+    "query": "手机",
+    "category": "electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e03",
+    "query": "平板",
+    "category": "electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e04",
+    "query": "笔记本",
+    "category": "electronics",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.949372,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e05",
+    "query": "无线降噪耳机",
+    "category": "electronics",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e06",
+    "query": "高清摄像智能手机",
+    "category": "electronics",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e07",
+    "query": "儿童学习平板",
+    "category": "electronics",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e08",
+    "query": "轻薄游戏笔记本",
+    "category": "electronics",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.777396,
+    "hybrid_ndcg": 0.741651,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e09",
+    "query": "适合长途飞行的头戴式主动降噪耳机",
+    "category": "electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.988296,
+    "dense_ndcg": 0.871755,
+    "hybrid_ndcg": 0.998167,
+    "best_mode": "hybrid"
+  },
+  {
+    "id": "zh_e10",
+    "query": "续航超过12小时的超薄商务笔记本电脑",
+    "category": "electronics",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_e11",
+    "query": "夜拍效果好的大内存旗舰智能手机",
+    "category": "electronics",
+    "tier": "tail",
+    "bm25_ndcg": 0.948175,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "dense"
+  },
+  {
+    "id": "zh_e12",
+    "query": "适合学生防摔带手写笔的学习平板电脑",
+    "category": "electronics",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.850394,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f01",
+    "query": "运动鞋",
+    "category": "fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.871834,
+    "hybrid_ndcg": 0.994811,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f02",
+    "query": "牛仔裤",
+    "category": "fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.997976,
+    "hybrid_ndcg": 0.989777,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f03",
+    "query": "手提包",
+    "category": "fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.762319,
+    "hybrid_ndcg": 0.986059,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f04",
+    "query": "羽绒服",
+    "category": "fashion",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 0.688806,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f05",
+    "query": "防水户外运动外套",
+    "category": "fashion",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f06",
+    "query": "高腰显瘦弹力牛仔裤",
+    "category": "fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.986793,
+    "dense_ndcg": 0.950091,
+    "hybrid_ndcg": 0.954267,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f07",
+    "query": "真皮斜挎包",
+    "category": "fashion",
+    "tier": "torso",
+    "bm25_ndcg": 0.976163,
+    "dense_ndcg": 0.878591,
+    "hybrid_ndcg": 0.956451,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f08",
+    "query": "透气网面跑步鞋",
+    "category": "fashion",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.998167,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f09",
+    "query": "适合登山徒步的防风防水透气冲锋衣",
+    "category": "fashion",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.888196,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f10",
+    "query": "大容量多隔层防盗拉链商务双肩包",
+    "category": "fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.832898,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 0.54318,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_f11",
+    "query": "修身显高中长款气质连衣裙适合职场",
+    "category": "fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.873913,
+    "dense_ndcg": 0.901817,
+    "hybrid_ndcg": 0.99502,
+    "best_mode": "hybrid"
+  },
+  {
+    "id": "zh_f12",
+    "query": "进口牛皮软底舒适平跟女士工作鞋",
+    "category": "fashion",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 0.855096,
+    "best_mode": "hybrid"
+  },
+  {
+    "id": "zh_h01",
+    "query": "咖啡机",
+    "category": "home_goods",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h02",
+    "query": "炒锅",
+    "category": "home_goods",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.793199,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h03",
+    "query": "床单",
+    "category": "home_goods",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.86793,
+    "hybrid_ndcg": 0.744648,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h04",
+    "query": "收纳箱",
+    "category": "home_goods",
+    "tier": "head",
+    "bm25_ndcg": 0.978743,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "dense"
+  },
+  {
+    "id": "zh_h05",
+    "query": "不粘炒菜锅",
+    "category": "home_goods",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "dense_ndcg": 0.998167,
+    "hybrid_ndcg": 0.855096,
+    "best_mode": "dense"
+  },
+  {
+    "id": "zh_h06",
+    "query": "智能扫地机器人",
+    "category": "home_goods",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 0.995506,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h07",
+    "query": "纯棉四件套床上用品",
+    "category": "home_goods",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h08",
+    "query": "胶囊咖啡机",
+    "category": "home_goods",
+    "tier": "torso",
+    "bm25_ndcg": 0.0,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 0.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h09",
+    "query": "小厨房适用的多功能不粘电炒锅",
+    "category": "home_goods",
+    "tier": "tail",
+    "bm25_ndcg": 0.0,
+    "dense_ndcg": 0.994968,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "hybrid"
+  },
+  {
+    "id": "zh_h10",
+    "query": "宠物毛发专用超强吸力静音无线吸尘器",
+    "category": "home_goods",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h11",
+    "query": "适合热睡者的冷感竹纤维双人床单四件套",
+    "category": "home_goods",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.994838,
+    "hybrid_ndcg": 0.996349,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_h12",
+    "query": "带香薰功能的小型静音卧室空气净化器",
+    "category": "home_goods",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.537719,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s01",
+    "query": "瑜伽垫",
+    "category": "sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 0.920524,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s02",
+    "query": "哑铃",
+    "category": "sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 0.685898,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s03",
+    "query": "登山包",
+    "category": "sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.891091,
+    "hybrid_ndcg": 0.754207,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s04",
+    "query": "泳衣",
+    "category": "sports",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.59299,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s05",
+    "query": "加厚防滑专业瑜伽垫",
+    "category": "sports",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 0.923781,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s06",
+    "query": "可调节重量哑铃套装",
+    "category": "sports",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.984218,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s07",
+    "query": "大容量防水户外登山背包",
+    "category": "sports",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s08",
+    "query": "女子专业竞速连体泳衣",
+    "category": "sports",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.981309,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s09",
+    "query": "适合初学者的瑜伽套装含防滑垫绑带和瑜伽砖",
+    "category": "sports",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s10",
+    "query": "关节保护缓震效果好的专业马拉松跑步鞋",
+    "category": "sports",
+    "tier": "tail",
+    "bm25_ndcg": 0.989609,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "dense"
+  },
+  {
+    "id": "zh_s11",
+    "query": "带雨盖超轻50升多隔层户外徒步登山背包",
+    "category": "sports",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_s12",
+    "query": "防紫外线抗氯全身遮盖长袖水母防晒泳衣",
+    "category": "sports",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.964275,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b01",
+    "query": "口红",
+    "category": "beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.5145,
+    "hybrid_ndcg": 0.940445,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b02",
+    "query": "面霜",
+    "category": "beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.30103,
+    "hybrid_ndcg": 0.685898,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b03",
+    "query": "洗发水",
+    "category": "beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.989712,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b04",
+    "query": "香水",
+    "category": "beauty",
+    "tier": "head",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b05",
+    "query": "保湿补水玻尿酸面霜",
+    "category": "beauty",
+    "tier": "torso",
+    "bm25_ndcg": 0.963412,
+    "dense_ndcg": 0.876517,
+    "hybrid_ndcg": 0.786364,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b06",
+    "query": "无硅油控油去屑洗发水",
+    "category": "beauty",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.891247,
+    "hybrid_ndcg": 0.984896,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b07",
+    "query": "长效持久不脱色哑光口红",
+    "category": "beauty",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.0,
+    "hybrid_ndcg": 0.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b08",
+    "query": "清爽花香女士淡香水",
+    "category": "beauty",
+    "tier": "torso",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.903422,
+    "hybrid_ndcg": 0.977304,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b09",
+    "query": "油性皮肤专用玻尿酸保湿控油不堵毛孔面霜",
+    "category": "beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.933424,
+    "dense_ndcg": 0.933424,
+    "hybrid_ndcg": 0.933424,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b10",
+    "query": "染烫受损发质修复专用无硅油营养洗发水",
+    "category": "beauty",
+    "tier": "tail",
+    "bm25_ndcg": 1.0,
+    "dense_ndcg": 0.983873,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b11",
+    "query": "敏感肌可用无香料纯天然植物成分保湿乳液",
+    "category": "beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.99864,
+    "dense_ndcg": 0.873913,
+    "hybrid_ndcg": 0.947525,
+    "best_mode": "bm25"
+  },
+  {
+    "id": "zh_b12",
+    "query": "持久留香淡雅东方木质香调中性香水",
+    "category": "beauty",
+    "tier": "tail",
+    "bm25_ndcg": 0.962317,
+    "dense_ndcg": 1.0,
+    "hybrid_ndcg": 1.0,
+    "best_mode": "dense"
+  }
+]
