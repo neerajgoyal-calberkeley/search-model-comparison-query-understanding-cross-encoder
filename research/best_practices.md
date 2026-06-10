@@ -386,3 +386,155 @@ Three practical reasons RRF ships as the **default** in every major vector datab
 ---
 
 *Day 3 sources: arXiv 2210.11934, ACM TOIS 2023, SIGIR 2021/2022 (SPLADE), NAVER Labs Europe, Qdrant Engineering Blog (2026), MIT Computational Linguistics (2025), arXiv 2402.03216 (BGE-M3), OpenSearch Blog, TianPan.co.*
+
+---
+
+## Day 4 — Cross-Encoder Reranking Research
+
+> Added: 2026-06-09
+> Focus: production deployment of cross-encoder reranking, architectural connection to bi-encoders, latency optimizations, LLM comparison, and MS MARCO as the canonical benchmark.
+
+---
+
+### 12. Cross-Encoder Reranking in Production E-Commerce
+
+#### Engineering Reference — Two-Stage Funnel at Scale
+**Sources:** [Cross-Encoder Reranking in Practice (TianPan.co, 2026)](https://tianpan.co/blog/2026-04-19-cross-encoder-reranking-cosine-similarity) | [RAG Reranking Guide (Ailog, 2025)](https://app.ailog.fr/en/blog/guides/reranking) | [Rerankers and Two-Stage Retrieval (Pinecone)](https://www.pinecone.io/learn/series/rag/rerankers/)
+
+**Production Architecture:**
+
+| Stage | What runs | Candidate count |
+|---|---|---|
+| First-stage retrieval | BM25 arm + dense ANN arm (parallel) | Top-100 to 500 each |
+| Fusion | RRF (k=60) or learned α | Merged top-100 to 200 |
+| Second-stage reranking | Cross-encoder scores every pair | Top-20 to 100 → return top-10 |
+
+**Latency Benchmarks:**
+
+| Model | Hardware | Throughput / Latency |
+|---|---|---|
+| `ms-marco-MiniLM-L-6-v2` | V100 GPU | ~1 800 docs/second |
+| TinyBERT cross-encoder | CPU | ~50 ms for 20 candidates |
+| Cohere Rerank (API) | Cloud | ~200 ms including network |
+| Cross-encoder on 100 pairs | V100 GPU | ~55 ms |
+
+**Key Finding:** Reranking adds 50–500 ms depending on model size and candidate count. The practical sweet spot for interactive search is K ∈ [50, 100] candidates on GPU, staying within a 100–200 ms latency budget. Applying a cross-encoder to the full catalog at query time is architecturally incorrect — it is an O(n) operation and belongs only in the second stage.
+
+**Quality lift:** 5–15 NDCG@10 points over first-stage retrieval alone; 20+ points on lexically hard (out-of-domain) test sets.
+
+**Interview Quote:**
+> "Two-stage retrieval — retrieve 100–1 000 candidates with BM25+ANN in parallel, fuse with RRF, then rerank the top-100 with a cross-encoder — is the production default because it keeps the O(n·query) cost in the cheap first stage and concentrates the expensive cross-encoder work on a bounded candidate set."
+
+---
+
+### 13. DISKCO — Architectural Bridge Between Cross-Encoders and Bi-Encoders (WWW 2024)
+
+#### Paper
+**Title:** DISKCO: Disentangling Knowledge from Cross-Encoder to Bi-Encoder
+**Authors:** Ankith MS, Arindam Bhattacharya, Ankit Gandhi, Vijay Huddar, Atul Saroop, Rahul Bhagat (Amazon)
+**Year:** 2024
+**Source:** [ACM WWW '24 Companion](https://dl.acm.org/doi/10.1145/3589335.3648333) | [Amazon Science](https://www.amazon.science/publications/diskco-disentangling-knowledge-from-cross-encoder-to-bi-encoder) | [PDF](https://assets.amazon.science/32/2f/96f5b7054d4586065d78741a4551/diskco-disentangling-knowledge-from-cross-encoder-to-bi-encoder.pdf)
+
+**How cross-encoders and bi-encoders are architecturally connected:**
+- A cross-encoder processes query + document together in a single transformer forward pass — cross-attention layers can attend between query tokens and document tokens, capturing interaction signals.
+- A bi-encoder encodes query and document independently; there is no cross-attention between them, so all interaction knowledge must be baked into the representations at training time.
+- DISKCO bridges this by extracting the **cross-attention weight matrices** from the trained cross-encoder and injecting them as "contextual cues" into the student bi-encoder's encoding process during training and inference.
+
+**Key Number:** Up to **+2% improvement** over vanilla score-based knowledge distillation on Amazon e-commerce product search.
+
+**What 2% means in practice:** On a platform with billions of daily search impressions, a 2% improvement in retrieval recall means millions more relevant products surfaced per day. In dense retrieval systems already operating near saturation, absolute gains are hard to come by — a 2% lift from a distillation method (zero inference-time overhead) is considered high-ROI.
+
+**Interview Quote:**
+> "DISKCO shows that cross-encoder knowledge isn't only in its output scores — it's also in its cross-attention patterns; by distilling those attention weights into a bi-encoder, you give the fast independent encoder a structural understanding of query–document interaction it could never learn from ranking labels alone."
+
+---
+
+### 14. Early Exit for Cross-Encoders — Selective Early Exit (SIGIR 2025)
+
+#### Paper
+**Title:** Efficient Re-ranking with Cross-encoders via Early Exit (SEE)
+**Authors:** Francesco Busolin et al.
+**Year:** 2025
+**Source:** [ACM SIGIR '25](https://dl.acm.org/doi/10.1145/3726302.3729962) | [PDF](https://dl.acm.org/doi/pdf/10.1145/3726302.3729962) | [GitHub veneres/SEE-SIGIR25](https://github.com/veneres/SEE-SIGIR25)
+
+**How it works:**
+A standard cross-encoder must run all transformer layers for every query–document pair to produce a score. SEE inserts an early-exit mechanism: after each transformer block, a lightweight confidence estimator checks whether the model is already confident enough about the pair's relative rank. If confidence exceeds a threshold, the remaining layers are skipped for that pair. Easy pairs (clearly relevant or clearly irrelevant) exit early; ambiguous pairs traverse all layers.
+
+**Key Number:** **30–50% reduction in inference cost** with negligible ranking quality loss. Hard pairs still receive full computation; only the easy majority is accelerated.
+
+**Accuracy tradeoff:** The quality loss is measured as rank correlation degradation between full-network and early-exit scores. In SIGIR '25 evaluations, the tradeoff curve shows near-zero NDCG loss until roughly 40% FLOPs reduction, after which quality declines gradually — meaning the 30–50% savings zone is the Pareto-optimal operating point.
+
+**Interview Quote:**
+> "Early-exit cross-encoders exploit the empirical observation that most query–document pairs are easy to rank — by stopping computation at intermediate transformer layers when confidence is high, SEE delivers 30–50% FLOP reduction with near-zero ranking quality loss, making cross-encoder reranking viable at higher QPS."
+
+---
+
+### 15. Cross-Encoder vs. LLM Reranking (arXiv 2403.10407)
+
+#### Paper
+**Title:** A Thorough Comparison of Cross-Encoders and LLMs for Reranking SPLADE
+**Authors:** Thibault Formal et al. (NAVER Labs Europe)
+**Year:** 2024 (published March 15, 2024)
+**Source:** [arxiv.org/abs/2403.10407](https://arxiv.org/abs/2403.10407) | [HTML](https://arxiv.org/html/2403.10407)
+
+**Evaluation setup:**
+- First-stage retriever: SPLADE (strong sparse neural model)
+- Rerankers compared: cross-encoders (various sizes), GPT-4 zero-shot (listwise), open LLMs
+- Benchmarks: TREC Deep Learning 2019/2020 (in-domain), BEIR + LoTTE (out-of-domain)
+
+**Key Findings:**
+
+| Scenario | Winner | Notes |
+|---|---|---|
+| In-domain (TREC DL) | Cross-encoder ≈ GPT-4 | Cross-encoders "hard to distinguish" from GPT-4 |
+| Out-of-domain zero-shot | GPT-4 | Stronger generalization to unseen domains |
+| Open LLMs (Llama-class) | Below GPT-4 | Beat small cross-encoders under some prompt constraints |
+| Cost & latency | Cross-encoder wins decisively | Orders of magnitude cheaper than GPT-4 API calls |
+
+**Why cross-encoders match GPT-4 at lower cost:**
+- Cross-encoder (e.g., `ms-marco-MiniLM-L-6-v2`): ~22M parameters, self-hosted, ~$0.000X per 1 000 reranked pairs
+- GPT-4 reranking: requires a full API call per query, 100× higher cost, 5–10× higher latency, external data exposure
+
+**Key Number:** Cross-encoders remain **"very competitive"** with GPT-4 on in-domain tasks — meaning for a domain-specific e-commerce deployment (where you have training data), there is no quality reason to choose GPT-4 over a fine-tuned cross-encoder.
+
+**Interview Quote:**
+> "Cross-encoders remain competitive against LLM-based rerankers while being orders of magnitude more efficient — the paper's practical guidance is: use a cross-encoder for in-domain deployment where you have labeled data, and consider GPT-4 reranking only when zero-shot generalization to completely new domains is the primary requirement."
+
+---
+
+### 16. MS MARCO Benchmark — Why `cross-encoder/ms-marco-MiniLM-L-6-v2` Is the Right Default
+
+#### What MS MARCO Is
+**Source:** [Microsoft Research](https://www.microsoft.com/en-us/research/publication/ms-marco-benchmarking-ranking-models-in-the-large-data-regime/) | [HuggingFace model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)
+
+MS MARCO (Microsoft MAchine Reading COmprehension) is the canonical large-scale information retrieval benchmark:
+- **8.8 million passages** sampled from real web pages
+- **~500 K query–passage training pairs** with human relevance judgments + 400 M non-relevant pairs
+- **~1 M queries** derived from anonymized Bing search logs (real user queries)
+- **Eval metric:** MRR@10 (Mean Reciprocal Rank at top-10) for passage ranking; NDCG@10 for deep learning tracks
+
+Because queries come from real Bing logs, MS MARCO captures the query distribution of a production web search engine — making it the most realistic public benchmark for ranking model evaluation.
+
+#### The `cross-encoder/ms-marco-MiniLM-L-6-v2` Model
+
+| Metric | Score |
+|---|---|
+| MRR@10 (MS MARCO passage dev) | **39.01** |
+| NDCG@10 (TREC DL 2019) | **74.30** |
+| Throughput (V100 GPU) | ~1 800 docs/second |
+| BM25 baseline MRR@10 | ~18.4 |
+| Improvement over BM25 | **+2.1×** |
+
+**Why it is a good choice for our use case:**
+
+1. **Size–quality sweet spot:** MiniLM-L-6 (6 transformer layers, ~22 M parameters) achieves 39.01 MRR@10 vs. 39.02 for the 12-layer variant — essentially the same quality at half the compute.
+2. **Trained on real search data:** MS MARCO queries are natural-language search queries (similar to e-commerce queries), not synthetic — the model learns from actual user query patterns.
+3. **Self-hosted:** Runs locally on a single V100 at ~1 800 docs/second, no API cost or data privacy concerns.
+4. **Strong baseline for distillation:** Often used as the teacher model for domain-specific cross-encoder fine-tuning. Fine-tune on e-commerce labeled pairs to close the domain gap.
+
+**Interview Quote:**
+> "MS MARCO is the gold standard for ranking model benchmarking — 8.8 M real web passages, real Bing query logs, human relevance judgments — and `cross-encoder/ms-marco-MiniLM-L-6-v2` is the practical default: it achieves 39.01 MRR@10 (vs. BM25's 18.4 baseline) with 6 transformer layers at ~1 800 docs/second on a V100, making it self-hostable, fast, and a strong starting point for e-commerce fine-tuning."
+
+---
+
+*Day 4 sources: TianPan.co (2026), Ailog RAG Guide (2025), Pinecone Rerankers Guide, ACM WWW '24 (DISKCO / Amazon Science), arXiv 2403.10407 (NAVER Labs), ACM SIGIR '25 (SEE / Early Exit), GitHub veneres/SEE-SIGIR25, HuggingFace cross-encoder/ms-marco-MiniLM-L6-v2, Microsoft Research MS MARCO.*

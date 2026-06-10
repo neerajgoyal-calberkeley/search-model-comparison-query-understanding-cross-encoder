@@ -1,0 +1,5 @@
+sentence-transformers>=2.7
+faiss-cpu
+rank-bm25
+fastapi
+uvicorn

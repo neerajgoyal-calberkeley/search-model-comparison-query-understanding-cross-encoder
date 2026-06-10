@@ -504,6 +504,158 @@
     }
 
     /* ════════════════════════════════
+       DAY 4 — CROSS-ENCODER RERANKING
+    ════════════════════════════════ */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .flow-node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      text-align: center;
+      min-width: 132px;
+    }
+    .flow-node-highlight {
+      border-color: rgba(167,139,250,.5);
+      background: rgba(167,139,250,.08);
+      box-shadow: 0 0 20px rgba(167,139,250,.15);
+    }
+    .flow-node-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.2px;
+    }
+    .flow-node-sub {
+      font-size: 11px;
+      color: var(--text-mute);
+      margin-top: 4px;
+      font-family: monospace;
+    }
+    .flow-arrow {
+      font-size: 18px;
+      color: var(--text-mute);
+      flex-shrink: 0;
+    }
+
+    .day4-stats { max-width: 100%; margin-top: 40px; }
+    .stat-best { background: rgba(52,211,153,.07); }
+    .stat-best .stat-val { color: var(--teal); }
+    .stat-best .stat-lbl { color: #6EE7B7; }
+
+    .day4-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 20px;
+      margin-top: 32px;
+      align-items: stretch;
+    }
+    .funnel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .funnel-step {
+      padding: 12px 16px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--text);
+      text-align: center;
+    }
+    .funnel-step strong { color: #93C5FD; }
+    .funnel-arrow {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-mute);
+      padding: 8px 0;
+      font-family: monospace;
+    }
+    .funnel-total {
+      margin-top: 8px;
+      padding: 12px 16px;
+      background: rgba(52,211,153,.1);
+      border: 1px solid rgba(52,211,153,.35);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #6EE7B7;
+    }
+
+    .day4-insights {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .insight-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .insight-card.amber { border-left-color: var(--amber); }
+    .insight-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--teal);
+    }
+    .insight-card.amber .insight-title { color: var(--amber); }
+    .insight-body {
+      font-size: 13.5px;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+    .insight-body code {
+      font-family: monospace;
+      font-size: 12px;
+      background: var(--blue-lo);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #93C5FD;
+    }
+
+    .citation-row {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .citation-chip {
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .citation-chip strong { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .flow-arrow { transform: rotate(90deg); }
+      .day4-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ════════════════════════════════
        RESPONSIVE
     ════════════════════════════════ */
     @media (max-width: 640px) {
@@ -938,6 +1090,125 @@
     </div>
 
   </div>
+</section>
+
+<!-- ════════════════════════════════
+     DAY 4 — CROSS-ENCODER RERANKING
+════════════════════════════════ -->
+<section id="day4">
+  <div class="section-eyebrow">Day 4 · Two-Stage Retrieval · :8004</div>
+  <div class="section-title">Day 4 — Cross-Encoder Reranking</div>
+  <p class="section-body">
+    Hybrid RRF candidates get a second pass: a cross-encoder rescoring the top-50 fused
+    results against the raw query. Evaluated against the same 60-query, NDCG@10 harness
+    used for Days 1–3.
+  </p>
+
+  <!-- Architecture flow -->
+  <div class="arch-wrap">
+    <div class="flow-row">
+      <div class="flow-node">
+        <div class="flow-node-label">English v2 Dataset</div>
+        <div class="flow-node-sub">5,000 products</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">BM25 ∥ Dense</div>
+        <div class="flow-node-sub">parallel retrieval</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">RRF top-50</div>
+        <div class="flow-node-sub">k = 60 fusion</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node flow-node-highlight">
+        <div class="flow-node-label">Cross-Encoder</div>
+        <div class="flow-node-sub">ms-marco-MiniLM-L-6-v2</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">FastAPI :8004</div>
+        <div class="flow-node-sub">reranker_server.py</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-label">UIs</div>
+        <div class="flow-node-sub">search · inspector</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Four-way NDCG scores -->
+  <div class="hero-stats day4-stats">
+    <div class="stat">
+      <div class="stat-val">0.9120</div>
+      <div class="stat-lbl">BM25</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">0.9005</div>
+      <div class="stat-lbl">Dense</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">0.9123</div>
+      <div class="stat-lbl">Hybrid (RRF)</div>
+    </div>
+    <div class="stat stat-best">
+      <div class="stat-val">0.9429</div>
+      <div class="stat-lbl">Reranked ★</div>
+    </div>
+  </div>
+
+  <!-- Funnel + insights -->
+  <div class="day4-grid">
+
+    <div class="funnel-card">
+      <div class="funnel-step"><strong>5,000</strong> products</div>
+      <div class="funnel-arrow">↓ BM25 top 100 + Dense top 100 (parallel)</div>
+      <div class="funnel-step">RRF fusion → <strong>top 50</strong> candidates</div>
+      <div class="funnel-arrow">↓ Cross-encoder reranking (~200ms)</div>
+      <div class="funnel-step"><strong>Top 20</strong> final results</div>
+      <div class="funnel-total">Total: ~250ms</div>
+    </div>
+
+    <div class="day4-insights">
+      <div class="insight-card">
+        <div class="insight-title">Key Finding</div>
+        <div class="insight-body">
+          Reranked wins overall at <strong style="color:var(--text)">0.9429 NDCG</strong>.
+          Tail-query gain: <strong style="color:var(--text)">+0.063</strong> over hybrid —
+          the largest jump of any tier. On the <code>iPhone charger</code> query, the
+          cross-encoder promoted an Apple charging pad from hybrid rank 8 to rank 1 by
+          inferring the brand relationship in a joint encoding that BM25 and the bi-encoder
+          couldn't see independently.
+        </div>
+      </div>
+
+      <div class="insight-card amber">
+        <div class="insight-title">Routing Insight</div>
+        <div class="insight-body">
+          Data-driven routing: <strong style="color:var(--text)">tail queries</strong> →
+          full reranker pipeline at ~250ms. <strong style="color:var(--text)">Torso queries</strong>
+          → hybrid RRF at ~50ms (already near 0.93 NDCG). <strong style="color:var(--text)">Head queries</strong>
+          → reranker still worth the cost at scale — 0.973 vs 0.917 hybrid on the
+          highest-volume tier.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Research grounding -->
+  <div class="citation-row">
+    <div class="citation-chip">
+      <strong>DISKCO</strong> (Amazon, WWW 2024) — cross-encoder → bi-encoder distillation
+    </div>
+    <div class="citation-chip">
+      <strong>arXiv 2403.10407</strong> — fine-tuned cross-encoders match GPT-4 reranking
+      quality in-domain at a fraction of the cost
+    </div>
+  </div>
+
 </section>
 
 <!-- ════════════════════════════════

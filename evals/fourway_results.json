@@ -1,0 +1,676 @@
+{
+  "evaluated_at": "2026-06-10T14:53:19.791518+00:00",
+  "backend": "http://localhost:8004",
+  "dataset": "en_v2",
+  "model": "claude-haiku-4-5-20251001",
+  "k": 10,
+  "query_count": 60,
+  "bm25": {
+    "mean_ndcg_at_10": 0.911986,
+    "by_tier": {
+      "head": 0.859985,
+      "torso": 0.965613,
+      "tail": 0.893569
+    },
+    "by_category": {
+      "beauty": 0.965588,
+      "electronics": 0.907792,
+      "fashion": 0.911231,
+      "home_goods": 0.841077,
+      "sports": 0.957062
+    }
+  },
+  "dense": {
+    "mean_ndcg_at_10": 0.900517,
+    "by_tier": {
+      "head": 0.958194,
+      "torso": 0.937848,
+      "tail": 0.856404
+    },
+    "by_category": {
+      "beauty": 0.970845,
+      "electronics": 0.939445,
+      "fashion": 0.888921,
+      "home_goods": 0.814819,
+      "sports": 0.884668
+    }
+  },
+  "hybrid": {
+    "mean_ndcg_at_10": 0.912257,
+    "by_tier": {
+      "head": 0.917213,
+      "torso": 0.958982,
+      "tail": 0.879454
+    },
+    "by_category": {
+      "beauty": 0.959655,
+      "electronics": 0.936385,
+      "fashion": 0.923544,
+      "home_goods": 0.803627,
+      "sports": 0.918456
+    }
+  },
+  "reranked": {
+    "mean_ndcg_at_10": 0.942935,
+    "by_tier": {
+      "head": 0.9729,
+      "torso": 0.928109,
+      "tail": 0.942831
+    },
+    "by_category": {
+      "beauty": 0.965629,
+      "electronics": 0.949631,
+      "fashion": 0.926609,
+      "home_goods": 0.978019,
+      "sports": 0.911982
+    }
+  },
+  "deltas": {
+    "reranked_vs_hybrid": {
+      "mean_ndcg_at_10": 0.030678,
+      "tail_ndcg_delta": 0.063377
+    }
+  },
+  "per_query": [
+    {
+      "query": "headphones",
+      "tier": "head",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 1.0,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "laptop",
+      "tier": "head",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.836662,
+      "reranked_ndcg": 1.0,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "smartwatch",
+      "tier": "head",
+      "category": "electronics",
+      "bm25_ndcg": 0.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.855096,
+      "reranked_ndcg": 1.0,
+      "best_mode": "dense"
+    },
+    {
+      "query": "wireless noise cancelling headphones",
+      "tier": "torso",
+      "category": "electronics",
+      "bm25_ndcg": 0.985864,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 0.884492,
+      "best_mode": "dense"
+    },
+    {
+      "query": "gaming laptop with RGB",
+      "tier": "torso",
+      "category": "electronics",
+      "bm25_ndcg": 0.971689,
+      "dense_ndcg": 0.867561,
+      "hybrid_ndcg": 0.978795,
+      "reranked_ndcg": 0.98631,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "true wireless earbuds bluetooth",
+      "tier": "torso",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 0.952774,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "smart watch heart rate",
+      "tier": "torso",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.981751,
+      "hybrid_ndcg": 0.961186,
+      "reranked_ndcg": 0.89673,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "portable bluetooth speaker waterproof",
+      "tier": "torso",
+      "category": "electronics",
+      "bm25_ndcg": 0.977435,
+      "dense_ndcg": 0.944037,
+      "hybrid_ndcg": 0.98185,
+      "reranked_ndcg": 0.997461,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "mechanical keyboard for gaming",
+      "tier": "torso",
+      "category": "electronics",
+      "bm25_ndcg": 0.909805,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.887745,
+      "reranked_ndcg": 0.981098,
+      "best_mode": "dense"
+    },
+    {
+      "query": "lightweight over-ear headphones 40 hour battery for travel",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 0.988537,
+      "dense_ndcg": 0.79871,
+      "hybrid_ndcg": 0.878253,
+      "reranked_ndcg": 0.954463,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "noise cancelling wireless earbuds gym waterproof",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 0.939107,
+      "dense_ndcg": 0.890725,
+      "hybrid_ndcg": 0.820012,
+      "reranked_ndcg": 0.96695,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "slim laptop under 1.5kg for programming 10 hour battery",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 0.838516,
+      "dense_ndcg": 0.926208,
+      "hybrid_ndcg": 0.890187,
+      "reranked_ndcg": 0.801155,
+      "best_mode": "dense"
+    },
+    {
+      "query": "smart watch with GPS and heart rate monitor for running",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 0.932572,
+      "dense_ndcg": 0.98114,
+      "hybrid_ndcg": 0.975234,
+      "reranked_ndcg": 0.899061,
+      "best_mode": "dense"
+    },
+    {
+      "query": "mechanical keyboard with hot-swappable switches for gaming under $100",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.919721,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 1.0,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "portable power bank 20000mAh fast charging USB-C for travel",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.868264,
+      "hybrid_ndcg": 0.86763,
+      "reranked_ndcg": 0.961186,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "true wireless earbuds with active noise cancellation 8 hour battery",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.94166,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 0.886592,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "fitness tracker waterproof with sleep tracking for swimming",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 0.866716,
+      "dense_ndcg": 0.801171,
+      "hybrid_ndcg": 0.961556,
+      "reranked_ndcg": 0.933294,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "ultrabook laptop lightweight long battery life for college students",
+      "tier": "tail",
+      "category": "electronics",
+      "bm25_ndcg": 0.930013,
+      "dense_ndcg": 0.989065,
+      "hybrid_ndcg": 0.96072,
+      "reranked_ndcg": 0.991793,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "sneakers",
+      "tier": "head",
+      "category": "fashion",
+      "bm25_ndcg": 0.919745,
+      "dense_ndcg": 0.936498,
+      "hybrid_ndcg": 0.921992,
+      "reranked_ndcg": 1.0,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "jeans",
+      "tier": "head",
+      "category": "fashion",
+      "bm25_ndcg": 0.909805,
+      "dense_ndcg": 0.810784,
+      "hybrid_ndcg": 0.842892,
+      "reranked_ndcg": 0.900117,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "backpack",
+      "tier": "head",
+      "category": "fashion",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 0.964688,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "slim fit stretch jeans",
+      "tier": "torso",
+      "category": "fashion",
+      "bm25_ndcg": 0.983115,
+      "dense_ndcg": 0.917367,
+      "hybrid_ndcg": 0.989684,
+      "reranked_ndcg": 0.985386,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "waterproof rain jacket men",
+      "tier": "torso",
+      "category": "fashion",
+      "bm25_ndcg": 0.835304,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.970209,
+      "reranked_ndcg": 0.834738,
+      "best_mode": "dense"
+    },
+    {
+      "query": "leather crossbody bag women",
+      "tier": "torso",
+      "category": "fashion",
+      "bm25_ndcg": 0.977154,
+      "dense_ndcg": 0.834425,
+      "hybrid_ndcg": 0.962898,
+      "reranked_ndcg": 0.752652,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "casual sneakers for walking",
+      "tier": "torso",
+      "category": "fashion",
+      "bm25_ndcg": 0.973594,
+      "dense_ndcg": 0.94878,
+      "hybrid_ndcg": 0.984742,
+      "reranked_ndcg": 0.924495,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "softshell jacket for hiking",
+      "tier": "torso",
+      "category": "fashion",
+      "bm25_ndcg": 0.985792,
+      "dense_ndcg": 0.845329,
+      "hybrid_ndcg": 0.977154,
+      "reranked_ndcg": 0.962744,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "running shoes for women",
+      "tier": "torso",
+      "category": "fashion",
+      "bm25_ndcg": 0.995514,
+      "dense_ndcg": 0.933424,
+      "hybrid_ndcg": 0.970232,
+      "reranked_ndcg": 0.876517,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "waterproof trail running shoes wide feet under $120",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.895733,
+      "dense_ndcg": 0.827032,
+      "hybrid_ndcg": 0.840212,
+      "reranked_ndcg": 0.9863,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "moisture wicking long sleeve shirt cold weather running",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.430677,
+      "dense_ndcg": 0.772912,
+      "hybrid_ndcg": 0.854106,
+      "reranked_ndcg": 0.967207,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "slim fit chinos for office wear breathable cotton",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.919687,
+      "dense_ndcg": 0.961221,
+      "hybrid_ndcg": 0.987441,
+      "reranked_ndcg": 0.837751,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "women's puffer jacket for winter lightweight packable",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.827889,
+      "dense_ndcg": 0.900697,
+      "hybrid_ndcg": 0.810986,
+      "reranked_ndcg": 0.8681,
+      "best_mode": "dense"
+    },
+    {
+      "query": "men's leather boots for hiking waterproof durable",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.869204,
+      "dense_ndcg": 0.842482,
+      "hybrid_ndcg": 0.909805,
+      "reranked_ndcg": 0.864702,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "casual sneakers for everyday wear comfortable cushioned sole",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.914702,
+      "dense_ndcg": 0.824677,
+      "hybrid_ndcg": 0.940187,
+      "reranked_ndcg": 0.963431,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "crossbody bag for travel with multiple compartments",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.996127,
+      "dense_ndcg": 0.977015,
+      "hybrid_ndcg": 0.773305,
+      "reranked_ndcg": 1.0,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "softshell jacket windproof for cycling in cold weather",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.981671,
+      "dense_ndcg": 0.835993,
+      "hybrid_ndcg": 0.931484,
+      "reranked_ndcg": 0.99014,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "high waisted leggings for yoga squat proof",
+      "tier": "tail",
+      "category": "fashion",
+      "bm25_ndcg": 0.986445,
+      "dense_ndcg": 0.831945,
+      "hybrid_ndcg": 0.956462,
+      "reranked_ndcg": 1.0,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "air fryer",
+      "tier": "head",
+      "category": "home_goods",
+      "bm25_ndcg": 0.889731,
+      "dense_ndcg": 0.931647,
+      "hybrid_ndcg": 0.969352,
+      "reranked_ndcg": 0.970471,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "robot vacuum for pet hair",
+      "tier": "torso",
+      "category": "home_goods",
+      "bm25_ndcg": 0.927633,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.988885,
+      "reranked_ndcg": 0.971996,
+      "best_mode": "dense"
+    },
+    {
+      "query": "non-stick cookware set",
+      "tier": "torso",
+      "category": "home_goods",
+      "bm25_ndcg": 0.966719,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.8973,
+      "reranked_ndcg": 0.989488,
+      "best_mode": "dense"
+    },
+    {
+      "query": "air purifier for bedroom",
+      "tier": "torso",
+      "category": "home_goods",
+      "bm25_ndcg": 0.968397,
+      "dense_ndcg": 0.887196,
+      "hybrid_ndcg": 0.91294,
+      "reranked_ndcg": 0.962317,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "cordless vacuum for pet hair on hardwood floors",
+      "tier": "tail",
+      "category": "home_goods",
+      "bm25_ndcg": 0.0,
+      "dense_ndcg": 0.956009,
+      "hybrid_ndcg": 0.0,
+      "reranked_ndcg": 1.0,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "air fryer large capacity for family meals digital display",
+      "tier": "tail",
+      "category": "home_goods",
+      "bm25_ndcg": 0.897489,
+      "dense_ndcg": 0.877367,
+      "hybrid_ndcg": 0.866057,
+      "reranked_ndcg": 0.94025,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "espresso machine for home with milk frother",
+      "tier": "tail",
+      "category": "home_goods",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.0,
+      "hybrid_ndcg": 0.958318,
+      "reranked_ndcg": 0.967652,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "cooling mattress topper for hot sleepers queen size",
+      "tier": "tail",
+      "category": "home_goods",
+      "bm25_ndcg": 0.919721,
+      "dense_ndcg": 0.681153,
+      "hybrid_ndcg": 0.797723,
+      "reranked_ndcg": 1.0,
+      "best_mode": "reranked"
+    },
+    {
+      "query": "small bedroom air purifier with HEPA filter quiet operation",
+      "tier": "tail",
+      "category": "home_goods",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.842065,
+      "reranked_ndcg": 1.0,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "yoga mat",
+      "tier": "head",
+      "category": "sports",
+      "bm25_ndcg": 0.883867,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.87974,
+      "reranked_ndcg": 1.0,
+      "best_mode": "dense"
+    },
+    {
+      "query": "running shoes",
+      "tier": "head",
+      "category": "sports",
+      "bm25_ndcg": 0.996707,
+      "dense_ndcg": 0.903013,
+      "hybrid_ndcg": 0.981622,
+      "reranked_ndcg": 0.89372,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "adjustable dumbbells for home gym",
+      "tier": "torso",
+      "category": "sports",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.883867,
+      "hybrid_ndcg": 0.883867,
+      "reranked_ndcg": 0.873913,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "trail running shoes for men",
+      "tier": "torso",
+      "category": "sports",
+      "bm25_ndcg": 0.993832,
+      "dense_ndcg": 0.942349,
+      "hybrid_ndcg": 0.942486,
+      "reranked_ndcg": 0.949414,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "cycling helmet lightweight",
+      "tier": "torso",
+      "category": "sports",
+      "bm25_ndcg": 0.876517,
+      "dense_ndcg": 0.770884,
+      "hybrid_ndcg": 0.8973,
+      "reranked_ndcg": 0.790776,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "budget yoga mat beginners non-slip thick",
+      "tier": "tail",
+      "category": "sports",
+      "bm25_ndcg": 0.87974,
+      "dense_ndcg": 0.873913,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 1.0,
+      "best_mode": "hybrid"
+    },
+    {
+      "query": "adjustable dumbbells for small home gym space saving",
+      "tier": "tail",
+      "category": "sports",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.87974,
+      "hybrid_ndcg": 0.883867,
+      "reranked_ndcg": 0.871755,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "cushioned trail running shoes long distance rocky terrain",
+      "tier": "tail",
+      "category": "sports",
+      "bm25_ndcg": 0.982892,
+      "dense_ndcg": 0.774819,
+      "hybrid_ndcg": 0.933424,
+      "reranked_ndcg": 0.973899,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "lightweight cycling helmet with ventilation for road biking",
+      "tier": "tail",
+      "category": "sports",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.933424,
+      "hybrid_ndcg": 0.863795,
+      "reranked_ndcg": 0.854365,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "moisturizer",
+      "tier": "head",
+      "category": "beauty",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.884769,
+      "reranked_ndcg": 1.0,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "vitamin C face serum",
+      "tier": "torso",
+      "category": "beauty",
+      "bm25_ndcg": 0.983904,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 0.992368,
+      "reranked_ndcg": 0.988885,
+      "best_mode": "dense"
+    },
+    {
+      "query": "mineral sunscreen SPF 50",
+      "tier": "torso",
+      "category": "beauty",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 1.0,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "organic cruelty-free vitamin C serum for hyperpigmentation",
+      "tier": "tail",
+      "category": "beauty",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.99864,
+      "hybrid_ndcg": 1.0,
+      "reranked_ndcg": 0.97286,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "anti-aging retinol night cream sensitive skin fragrance free",
+      "tier": "tail",
+      "category": "beauty",
+      "bm25_ndcg": 1.0,
+      "dense_ndcg": 0.969732,
+      "hybrid_ndcg": 0.914702,
+      "reranked_ndcg": 0.8973,
+      "best_mode": "bm25"
+    },
+    {
+      "query": "fragrance free gentle face wash for sensitive acne prone skin",
+      "tier": "tail",
+      "category": "beauty",
+      "bm25_ndcg": 0.809626,
+      "dense_ndcg": 0.856696,
+      "hybrid_ndcg": 0.966093,
+      "reranked_ndcg": 0.93473,
+      "best_mode": "hybrid"
+    }
+  ]
+}

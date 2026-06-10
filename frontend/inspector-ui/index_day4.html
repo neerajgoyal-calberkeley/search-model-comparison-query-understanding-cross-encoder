@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search Inspector — Day 4 · Coupang</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:     #0d1117;
+      --surf:   #161b22;
+      --surf2:  #1c2128;
+      --surf3:  #21262d;
+      --border: #30363d;
+      --text:   #e6edf3;
+      --muted:  #8b949e;
+      --blue:   #58a6ff;
+      --green:  #3fb950;
+      --yellow: #d29922;
+      --amber:  #e3b341;
+      --red:    #f85149;
+      --purple: #bc8cff;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      background: var(--bg); color: var(--text);
+      font-size: 12.5px; line-height: 1.55;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      position: sticky; top: 0; z-index: 900;
+      height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(13,17,23,.96); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
+    }
+    .nav-icon {
+      width: 22px; height: 22px; background: var(--purple); border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; color: #0d1117;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      font-size: 12px; color: var(--muted); text-decoration: none;
+      padding: 5px 12px; border-radius: 5px; transition: color .12s, background .12s;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+    .nav-links a.active { color: var(--purple); background: rgba(188,140,255,.1); }
+
+    /* ── Page header ── */
+    .pg-hd {
+      padding: 20px 24px 14px;
+      background: var(--surf); border-bottom: 1px solid var(--border);
+    }
+    .pg-hd h1 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+    .pg-hd h1 span { color: var(--purple); }
+    .pg-hd .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .pg-pills { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+    .pg-pill {
+      font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid;
+    }
+    .pp-gray   { color: var(--muted);  border-color: var(--border);              background: rgba(139,148,158,.07); }
+    .pp-blue   { color: var(--blue);   border-color: rgba(88,166,255,.3);        background: rgba(88,166,255,.07); }
+    .pp-green  { color: var(--green);  border-color: rgba(63,185,80,.3);         background: rgba(63,185,80,.07); }
+    .pp-purple { color: var(--purple); border-color: rgba(188,140,255,.3);       background: rgba(188,140,255,.07); }
+
+    /* ── Layout ── */
+    .layout { display: flex; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 195px; flex-shrink: 0;
+      position: sticky; top: 44px; height: calc(100vh - 44px);
+      overflow-y: auto; background: var(--surf); border-right: 1px solid var(--border);
+    }
+    .sb-grp { padding: 12px 13px 3px; font-size: 9.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+    .sb-a {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 14px; color: var(--muted); font-size: 11.5px;
+      text-decoration: none; border-left: 2px solid transparent;
+      transition: color .1s, background .1s;
+    }
+    .sb-a:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .sb-a.active { color: var(--purple); border-left-color: var(--purple); background: rgba(188,140,255,.07); }
+    .sb-kv { display: flex; justify-content: space-between; padding: 3px 14px; font-size: 11px; }
+    .sb-kv .k { color: var(--muted); }
+    .sb-kv .v { font-weight: 700; }
+    .sb-hr { border: none; border-top: 1px solid var(--border); margin: 7px 0; }
+
+    /* ── Main content ── */
+    .content { flex: 1; padding: 26px 26px 72px; max-width: 1440px; }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 54px; scroll-margin-top: 14px; }
+    .sec-hd {
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 22px;
+    }
+    .sec-num {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--muted);
+      background: var(--surf3); padding: 2px 7px; border-radius: 3px;
+    }
+    .sec-title { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+    .sec-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px;
+      text-transform: uppercase; letter-spacing: .06em;
+      background: rgba(188,140,255,.12); color: var(--purple); border: 1px solid rgba(188,140,255,.25);
+    }
+
+    /* ── Stat cards ── */
+    .stat-row { display: flex; gap: 11px; margin-bottom: 18px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1; min-width: 120px;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 13px 16px;
+    }
+    .sc-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--muted); margin-bottom: 6px; }
+    .sc-val { font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: -.5px; }
+    .sc-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+
+    .c-blue   { color: var(--blue); }
+    .c-green  { color: var(--green); }
+    .c-red    { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-purple { color: var(--purple); }
+    .c-muted  { color: var(--muted); }
+    .c-amber  { color: var(--amber); }
+
+    /* ── Panels ── */
+    .panel {
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 15px 18px;
+    }
+    .panel-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin-bottom: 13px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 13px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 13px; margin-bottom: 13px; }
+    .chart-sm canvas { max-height: 210px; width: 100% !important; }
+    .chart-md canvas { max-height: 240px; width: 100% !important; }
+    .chart-lg canvas { max-height: 320px; width: 100% !important; }
+
+    /* ── Tables ── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border);
+      text-align: left; white-space: nowrap;
+    }
+    thead th.r { text-align: right; }
+    tbody td { padding: 7px 10px; border-bottom: 1px solid rgba(48,54,61,.5); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,.025); }
+    .td-r { text-align: right; }
+    .td-mono { font-family: ui-monospace, monospace; font-size: 11.5px; }
+    .td-muted { color: var(--muted); }
+    .td-win     { background: rgba(63,185,80,.14)  !important; color: var(--green)  !important; font-weight: 700; }
+    .td-bigwin  { background: rgba(63,185,80,.28)  !important; color: var(--green)  !important; font-weight: 700; }
+    tr.row-bigwin td { background: rgba(63,185,80,.06); }
+
+    /* ── Headline row ── */
+    .headline-row {
+      display: flex; gap: 0; align-items: stretch; flex-wrap: wrap;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; margin-bottom: 14px; overflow: hidden;
+    }
+    .hl-block {
+      flex: 1; min-width: 150px; padding: 18px 22px;
+      border-right: 1px solid var(--border);
+    }
+    .hl-block:last-child { border-right: none; }
+    .hl-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+    .hl-num { font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+    .hl-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Research cards ── */
+    .cards-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 13px; margin-bottom: 14px; }
+    .rc {
+      background: var(--surf2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 16px 18px; border-top-width: 2px;
+    }
+    .rc-arxiv {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: 7px;
+    }
+    .rc-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.35; }
+    .rc-body { font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+    .rc-hl { font-weight: 700; }
+    .rc-formula {
+      margin-top: 10px; padding: 8px 10px; background: var(--surf3);
+      border-radius: 5px; font-size: 11px; color: var(--text);
+      font-family: ui-monospace, monospace; line-height: 1.7;
+    }
+
+    /* ── Callouts ── */
+    .callout { border-radius: 7px; padding: 13px 16px; font-size: 12px; line-height: 1.65; }
+    .callout-info { background: rgba(88,166,255,.06);  border: 1px solid rgba(88,166,255,.22); }
+    .callout-pend { background: rgba(188,140,255,.06); border: 1px solid rgba(188,140,255,.25); }
+    .callout h4 { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .callout-info h4 { color: var(--blue); }
+    .callout-pend h4 { color: var(--purple); }
+    .callout p { color: var(--muted); margin-top: 0; }
+
+    /* Mini bar */
+    .mini-bar  { height: 6px; border-radius: 3px; background: var(--surf3); overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 3px; }
+
+    /* Attribute coverage */
+    .attr-row { padding: 10px 0; border-bottom: 1px solid rgba(48,54,61,.5); }
+    .attr-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .attr-row:first-child { padding-top: 0; }
+    .attr-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+    .attr-lbl { font-size: 12px; font-weight: 600; color: var(--text); }
+    .attr-pct { font-size: 16px; font-weight: 700; font-family: ui-monospace, monospace; }
+    .attr-bar { height: 7px; border-radius: 4px; background: var(--surf3); overflow: hidden; margin-bottom: 4px; }
+    .attr-fill { height: 100%; border-radius: 4px; }
+    .attr-sub { font-size: 10.5px; color: var(--muted); }
+
+    /* Tier badges (Day4 palette: head=gray, torso=blue, tail=purple) */
+    .tier { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+    .t-head  { background: rgba(139,148,158,.14); color: var(--muted);  }
+    .t-torso { background: rgba(88,166,255,.14);  color: var(--blue);   }
+    .t-tail  { background: rgba(188,140,255,.14); color: var(--purple); }
+
+    /* Winner badges */
+    .win-badge { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+    .win-bm25     { background: rgba(139,148,158,.15); color: var(--muted); }
+    .win-dense    { background: rgba(88,166,255,.15);  color: var(--blue); }
+    .win-hybrid   { background: rgba(63,185,80,.15);   color: var(--green); }
+    .win-reranked { background: rgba(188,140,255,.15); color: var(--purple); }
+
+    /* ── Live Search ── */
+    .search-row {
+      display: flex; gap: 9px; align-items: center;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 12px 16px; margin-bottom: 11px;
+    }
+    .q-input {
+      flex: 1; height: 34px; background: var(--surf3);
+      border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text); font-family: inherit; font-size: 12.5px;
+      padding: 0 12px; outline: none; transition: border-color .15s;
+    }
+    .q-input:focus { border-color: var(--purple); }
+    .q-input::placeholder { color: var(--muted); }
+    .q-btn {
+      height: 34px; padding: 0 18px; background: var(--purple); color: #0d1117;
+      border: none; border-radius: 5px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity .12s;
+    }
+    .q-btn:hover { opacity: .85; }
+    .q-status { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .q-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 11px; }
+    .q-chip {
+      font-size: 11px; padding: 5px 11px; border-radius: 12px;
+      background: var(--surf2); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; transition: color .1s, border-color .1s;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .q-chip:hover { color: var(--text); border-color: var(--purple); }
+    .q-chips-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--muted); margin-bottom: 8px;
+    }
+
+    /* Four-col live search grid */
+    .four-col { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+    .algo-panel { background: var(--surf); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .algo-hd {
+      background: var(--surf2); border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .algo-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .algo-nm-bm25     { color: var(--muted); }
+    .algo-nm-dense    { color: var(--blue); }
+    .algo-nm-hybrid   { color: var(--green); }
+    .algo-nm-reranked { color: var(--purple); }
+    .algo-desc { font-size: 9.5px; color: var(--muted); margin-top: 2px; word-break: break-all; }
+    .algo-ndcg { font-size: 10px; color: var(--muted); margin-top: 5px; }
+    .algo-ndcg b { color: var(--text); }
+    .algo-body { padding: 6px 10px; min-height: 200px; max-height: 520px; overflow-y: auto; }
+
+    .res-row {
+      padding: 7px 4px 7px 7px; border-bottom: 1px solid rgba(48,54,61,.5);
+      display: flex; gap: 7px; align-items: flex-start;
+      border-left: 3px solid transparent; margin-left: -3px;
+    }
+    .res-row:last-child { border-bottom: none; }
+    .res-row.row-promo { border-left-color: var(--green);  background: rgba(63,185,80,.06); }
+    .res-row.row-demo  { border-left-color: var(--red);    background: rgba(248,81,73,.06); }
+    .res-rank { width: 16px; font-size: 11px; color: var(--muted); flex-shrink: 0; text-align: right; padding-top: 1px; }
+    .res-body { flex: 1; min-width: 0; }
+    .res-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res-meta { display: flex; gap: 6px; font-size: 9.5px; color: var(--muted); margin-top: 2px; flex-wrap: wrap; align-items: center; }
+    .res-score { font-size: 10.5px; color: var(--muted); flex-shrink: 0; padding-top: 2px; font-family: ui-monospace, monospace; text-align: right; }
+
+    /* Rank-change chips */
+    .rc-chip { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; font-family: ui-monospace, monospace; }
+    .rc-pos  { background: rgba(63,185,80,.16);  color: var(--green); }
+    .rc-neg  { background: rgba(248,81,73,.16);  color: var(--red); }
+    .rc-zero { background: rgba(139,148,158,.14); color: var(--muted); }
+
+    .res-sub { font-size: 9.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .placeholder { text-align: center; padding: 34px 0; color: var(--muted); font-size: 12px; }
+    .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid var(--border); border-top-color: var(--purple);
+      border-radius: 50%; animation: spin .65s linear infinite; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    code {
+      background: var(--surf3); padding: 1px 5px; border-radius: 3px;
+      font-size: 11px; color: var(--blue);
+    }
+
+    /* ── Latency stacked bar ── */
+    .lat-wrap { margin-top: 12px; }
+    .lat-label { font-size: 11px; color: var(--text); margin-bottom: 6px; font-family: ui-monospace, monospace; }
+    .lat-label b { color: var(--purple); }
+    .lat-bar {
+      display: flex; height: 24px; border-radius: 5px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surf3);
+    }
+    .lat-seg { display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #0d1117; white-space: nowrap; overflow: hidden; }
+    .lat-seg-hybrid { background: var(--green); }
+    .lat-seg-rerank { background: var(--purple); }
+    .lat-legend { display: flex; gap: 16px; margin-top: 7px; font-size: 10.5px; color: var(--muted); }
+    .lat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+    /* ── Rank change analysis ── */
+    .rca-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .rca-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 4px; border-bottom: 1px solid rgba(48,54,61,.5);
+    }
+    .rca-row:last-child { border-bottom: none; }
+    .rca-name { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rca-move { font-size: 11px; font-family: ui-monospace, monospace; color: var(--muted); white-space: nowrap; }
+    .rca-move b { color: var(--text); }
+
+    /* ── Pipeline funnel ── */
+    .funnel { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 10px 0 6px; }
+    .funnel-step {
+      width: 100%; max-width: 560px; text-align: center;
+      background: var(--surf2); border: 1px solid var(--border); border-radius: 7px;
+      padding: 14px 18px;
+    }
+    .funnel-step .fs-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .funnel-step .fs-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    .fs-w100 { max-width: 560px; }
+    .fs-w85  { max-width: 480px; border-color: rgba(88,166,255,.35); }
+    .fs-w70  { max-width: 410px; border-color: rgba(63,185,80,.4); }
+    .fs-w55  { max-width: 340px; border-color: rgba(188,140,255,.45); }
+    .fs-w40  { max-width: 270px; border-color: rgba(188,140,255,.6); background: rgba(188,140,255,.08); }
+    .funnel-arrow {
+      font-size: 13px; color: var(--muted); padding: 9px 0; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .funnel-arrow .fa-glyph { font-size: 15px; line-height: 1; }
+    .funnel-arrow .fa-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .fa-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surf3); color: var(--text);
+    }
+    .fa-tag.fa-time { color: var(--purple); border-color: rgba(188,140,255,.3); background: rgba(188,140,255,.08); }
+    .funnel-total {
+      margin-top: 14px; padding: 12px 22px; border-radius: 7px;
+      background: rgba(188,140,255,.08); border: 1px solid rgba(188,140,255,.3);
+      font-size: 13px; font-weight: 700; color: var(--purple); text-align: center;
+    }
+    .funnel-total span { color: var(--muted); font-weight: 400; font-size: 11px; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    @media (max-width: 1300px) {
+      .four-col { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 1100px) {
+      .sidebar { display: none; }
+      .cards-row { grid-template-columns: 1fr; }
+      .grid3 { grid-template-columns: 1fr; }
+      .rca-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .four-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="nav">
+  <a class="nav-brand" href="../landing/index.html">
+    <div class="nav-icon">C</div>
+    CoupangSearch
+  </a>
+  <div class="nav-links">
+    <a href="../landing/index.html">Landing</a>
+    <a href="../search-ui/index_hybrid.html">Search UI</a>
+    <a href="index_day4.html" class="active">Inspector (Day 4)</a>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE HEADER ══════════ -->
+<div class="pg-hd">
+  <h1>Search Inspector — <span>Day 4 · Cross-Encoder Reranking</span></h1>
+  <div class="sub">English v2 dataset · BM25 vs Dense vs Hybrid (RRF) vs Reranked (cross-encoder/ms-marco-MiniLM-L-6-v2) · 5,000 products · all modes → :8004</div>
+  <div class="pg-pills">
+    <span class="pg-pill pp-gray"   id="pillBm25">BM25 NDCG@10 = —</span>
+    <span class="pg-pill pp-blue"   id="pillDense">Dense NDCG@10 = —</span>
+    <span class="pg-pill pp-green"  id="pillHybrid">Hybrid NDCG@10 = —</span>
+    <span class="pg-pill pp-purple" id="pillReranked">Reranked NDCG@10 = —</span>
+    <span class="pg-pill pp-gray">5,000 English v2 products</span>
+    <span class="pg-pill pp-gray">:8004 / ?mode=bm25|dense|hybrid|reranked</span>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="sb-grp">Sections</div>
+  <a class="sb-a active" href="#s1">▦ Dataset</a>
+  <a class="sb-a" href="#s2">◎ Why Reranking</a>
+  <a class="sb-a" href="#s3">⊞ 4-Way Comparison</a>
+  <a class="sb-a" href="#s4">⇄ Live Search</a>
+  <a class="sb-a" href="#s5">Δ Rank Changes</a>
+  <a class="sb-a" href="#s6">▼ Pipeline</a>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Four-way Eval</div>
+  <div class="sb-kv"><span class="k">BM25 NDCG@10</span><span class="v c-muted"  id="sbBm25">—</span></div>
+  <div class="sb-kv"><span class="k">Dense NDCG@10</span><span class="v c-blue"   id="sbDense">—</span></div>
+  <div class="sb-kv"><span class="k">Hybrid NDCG@10</span><span class="v c-green" id="sbHybrid">—</span></div>
+  <div class="sb-kv"><span class="k">Reranked NDCG@10</span><span class="v c-purple" id="sbReranked">—</span></div>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Dataset</div>
+  <div class="sb-kv"><span class="k">Products</span><span class="v">5,000</span></div>
+  <div class="sb-kv"><span class="k">In stock</span><span class="v c-green">90.7%</span></div>
+  <div class="sb-kv"><span class="k">Language</span><span class="v">English</span></div>
+  <div class="sb-kv"><span class="k">Categories</span><span class="v">5</span></div>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Pipeline</div>
+  <div class="sb-kv"><span class="k">Reranker API</span><span class="v">:8004</span></div>
+  <div class="sb-kv"><span class="k">Hybrid latency</span><span class="v c-green">~50ms</span></div>
+  <div class="sb-kv"><span class="k">Reranker latency</span><span class="v c-purple">~200ms</span></div>
+  <div class="sb-kv"><span class="k">Total</span><span class="v">~250ms</span></div>
+</aside>
+
+<!-- ══════════ CONTENT ══════════ -->
+<main class="content" id="mainContent">
+
+  <!-- ──────────────────────────────────────
+       SECTION 1 — Dataset Overview
+  ─────────────────────────────────────── -->
+  <div class="section" id="s1">
+    <div class="sec-hd">
+      <div class="sec-num">01</div>
+      <div class="sec-title">Dataset Overview — 5,000 English v2 Products</div>
+      <div class="sec-tag">products_v2_summary.json</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="sc-lbl">Total Products</div>
+        <div class="sc-val c-blue">5,000</div>
+        <div class="sc-sub">5 categories · v2 corpus</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">In Stock</div>
+        <div class="sc-val c-green">90.7%</div>
+        <div class="sc-sub">4,533 products available</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Out of Stock</div>
+        <div class="sc-val c-red">9.3%</div>
+        <div class="sc-sub">467 products unavailable</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Price Range</div>
+        <div class="sc-val c-purple" style="font-size:14px">$9 – $1,997</div>
+        <div class="sc-sub">all categories combined</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Avg Price</div>
+        <div class="sc-val c-yellow" style="font-size:18px">$157.42</div>
+        <div class="sc-sub">overall mean, USD</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">Product count by category</div>
+        <div class="chart-sm"><canvas id="cCatCount"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Average price by category (USD)</div>
+        <div class="chart-sm"><canvas id="cAvgPrice"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">Top 10 brands by product count</div>
+        <div class="tbl-wrap"><table id="tBrands"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Attribute coverage</div>
+        <div id="attrCoverage"></div>
+      </div>
+    </div>
+  </div><!-- /s1 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 2 — Research Grounding
+  ─────────────────────────────────────── -->
+  <div class="section" id="s2">
+    <div class="sec-hd">
+      <div class="sec-num">02</div>
+      <div class="sec-title">Why Cross-Encoder Reranking</div>
+      <div class="sec-tag">research grounding</div>
+    </div>
+
+    <div class="cards-row">
+      <div class="rc" style="border-top-color:var(--green)">
+        <div class="rc-arxiv" style="color:var(--green)">Production Pattern</div>
+        <div class="rc-title">Two-Stage Architecture</div>
+        <div class="rc-body">
+          Hybrid RRF retrieves the top
+          <span class="rc-hl" style="color:var(--green)">50 candidates in ~50ms</span>.
+          The cross-encoder then reranks all 50 in ~200ms, computing full
+          query–product cross-attention for each pair.
+          <span class="rc-hl">Total: ~250ms.</span>
+          Quality concentrated where it matters most — the final top-20 a user sees.
+        </div>
+        <div class="rc-formula">retrieve(50) → RRF ~50ms → cross-encoder ~200ms → top-20</div>
+      </div>
+
+      <div class="rc" style="border-top-color:var(--blue)">
+        <div class="rc-arxiv" style="color:var(--blue)">DISKCO · Amazon, WWW 2024</div>
+        <div class="rc-title">Cross-Encoders ↔ Bi-Encoders</div>
+        <div class="rc-body">
+          Cross-encoders and bi-encoders are
+          <span class="rc-hl" style="color:var(--blue)">architecturally connected</span> —
+          the best bi-encoders are trained by distilling cross-attention
+          knowledge from a cross-encoder teacher, not just output scores.
+          DISKCO shows
+          <span class="rc-hl" style="color:var(--green)">+2% recall improvement</span>
+          over score-only distillation on Amazon e-commerce search.
+        </div>
+        <div class="rc-formula">cross-encoder attention weights → distilled into bi-encoder student</div>
+      </div>
+
+      <div class="rc" style="border-top-color:var(--purple)">
+        <div class="rc-arxiv" style="color:var(--purple)">Tail Query Advantage</div>
+        <div class="rc-title">Why Tail Queries Benefit Most</div>
+        <div class="rc-body">
+          The cross-encoder sees the
+          <span class="rc-hl" style="color:var(--purple)">full query–product interaction</span>.
+          For "lightweight noise cancelling headphones for travel", the model attends
+          across "travel" ↔ "portable" and "noise cancelling" ↔ "ANC" together —
+          impossible in a bi-encoder, which compresses the query before seeing the document.
+          Value is concentrated on
+          <span class="rc-hl">multi-attribute tail queries.</span>
+        </div>
+        <div class="rc-formula">"travel" ⟷ "portable"  +  "noise cancelling" ⟷ "ANC"  (joint attention)</div>
+      </div>
+    </div>
+  </div><!-- /s2 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 3 — Four-way Comparison
+  ─────────────────────────────────────── -->
+  <div class="section" id="s3">
+    <div class="sec-hd">
+      <div class="sec-num">03</div>
+      <div class="sec-title">BM25 vs Dense vs Hybrid vs Reranked — NDCG@10</div>
+      <div class="sec-tag">fourway_results.json</div>
+    </div>
+
+    <div id="s3-pending" style="display:none">
+      <div class="callout callout-pend">
+        <h4>⏳ Evals Pending</h4>
+        <p>Run: <code>python3 evals/grade_fourway.py</code> to generate four-way NDCG scores, then reload this page.</p>
+      </div>
+    </div>
+
+    <div id="s3-content" style="display:none">
+      <div class="headline-row">
+        <div class="hl-block">
+          <div class="hl-label">BM25 NDCG@10</div>
+          <div class="hl-num c-muted" id="hlBm25">—</div>
+          <div class="hl-sub">Field-weighted BM25</div>
+        </div>
+        <div class="hl-block">
+          <div class="hl-label">Dense NDCG@10</div>
+          <div class="hl-num c-blue" id="hlDense">—</div>
+          <div class="hl-sub">all-MiniLM-L6-v2 · FAISS ANN</div>
+        </div>
+        <div class="hl-block">
+          <div class="hl-label">Hybrid NDCG@10</div>
+          <div class="hl-num c-green" id="hlHybrid">—</div>
+          <div class="hl-sub">RRF (k=60), top-100 each</div>
+        </div>
+        <div class="hl-block">
+          <div class="hl-label">Reranked NDCG@10</div>
+          <div class="hl-num c-purple" id="hlReranked">—</div>
+          <div class="hl-sub">Hybrid top-50 → cross-encoder</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:13px">
+        <div class="panel-title">NDCG@10 by query tier — Reranked should win on tail</div>
+        <div class="chart-lg"><canvas id="cTier"></canvas></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-title">NDCG@10 by category — BM25 vs Dense vs Hybrid vs Reranked</div>
+          <div class="chart-md"><canvas id="cCatNdcg"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Hybrid vs Reranked NDCG — dots above diagonal = reranker helped</div>
+          <div class="chart-md"><canvas id="cScatter"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Per-query breakdown — sorted by Reranked NDCG · bright green = reranked beats hybrid by &gt;0.1</div>
+        <div class="tbl-wrap"><table id="tPerQuery"></table></div>
+      </div>
+    </div>
+  </div><!-- /s3 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 4 — Live Four-Column Comparison
+  ─────────────────────────────────────── -->
+  <div class="section" id="s4">
+    <div class="sec-hd">
+      <div class="sec-num">04</div>
+      <div class="sec-title">Live Search Comparison — Four Algorithms</div>
+      <div class="sec-tag">fires all four simultaneously</div>
+    </div>
+
+    <div class="q-chips-label">Suggested queries — click to run</div>
+    <div class="q-chips" id="qChips"></div>
+
+    <div class="search-row">
+      <input class="q-input" id="qInput" type="text"
+             placeholder='Search English v2 products — e.g. "wireless headphones" or a multi-attribute tail query'
+             autocomplete="off"/>
+      <button class="q-btn" id="qBtn">▶ Search</button>
+      <span class="q-status" id="qStatus"></span>
+    </div>
+
+    <div class="four-col">
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div class="algo-name algo-nm-bm25">BM25</div>
+          <div class="algo-desc">:8004/search?mode=bm25</div>
+          <div class="algo-ndcg" id="ndcg-bm25">Mean NDCG@10: —</div>
+        </div>
+        <div class="algo-body" id="body-bm25">
+          <div class="placeholder">Enter a query above and click Search</div>
+        </div>
+      </div>
+
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div class="algo-name algo-nm-dense">Dense</div>
+          <div class="algo-desc">:8004/search?mode=dense</div>
+          <div class="algo-ndcg" id="ndcg-dense">Mean NDCG@10: —</div>
+        </div>
+        <div class="algo-body" id="body-dense">
+          <div class="placeholder">Enter a query above and click Search</div>
+        </div>
+      </div>
+
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div class="algo-name algo-nm-hybrid">Hybrid (RRF)</div>
+          <div class="algo-desc">:8004/search?mode=hybrid</div>
+          <div class="algo-ndcg" id="ndcg-hybrid">Mean NDCG@10: —</div>
+        </div>
+        <div class="algo-body" id="body-hybrid">
+          <div class="placeholder">Enter a query above and click Search</div>
+        </div>
+      </div>
+
+      <div class="algo-panel">
+        <div class="algo-hd">
+          <div class="algo-name algo-nm-reranked">Reranked</div>
+          <div class="algo-desc">:8004/search?mode=reranked</div>
+          <div class="algo-ndcg" id="ndcg-reranked">Mean NDCG@10: —</div>
+        </div>
+        <div class="algo-body" id="body-reranked">
+          <div class="placeholder">Enter a query above and click Search</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lat-wrap" id="latWrap" style="display:none">
+      <div class="lat-label" id="latLabel"></div>
+      <div class="lat-bar">
+        <div class="lat-seg lat-seg-hybrid" id="latHybridSeg"></div>
+        <div class="lat-seg lat-seg-rerank" id="latRerankSeg"></div>
+      </div>
+      <div class="lat-legend">
+        <span><span class="lat-dot" style="background:var(--green)"></span>Hybrid retrieval (BM25 + Dense + RRF)</span>
+        <span><span class="lat-dot" style="background:var(--purple)"></span>Cross-encoder reranking</span>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding:13px 16px;background:var(--surf);border:1px solid var(--border);
+                border-radius:6px;font-size:11.5px;color:var(--muted);line-height:1.75">
+      <span style="font-weight:700;color:var(--text)">How to compare:</span>
+      Same query, four algorithms. The Reranked column shows a
+      <span class="rc-chip rc-pos">+21</span> chip when the cross-encoder
+      <em>promoted</em> a result vs. its hybrid rank, and
+      <span class="rc-chip rc-neg">-3</span> when it <em>demoted</em> one.
+      <span style="color:var(--green);font-weight:700">Green rows</span> = promoted &gt;3 positions,
+      <span style="color:var(--red);font-weight:700">red rows</span> = demoted &gt;3 positions.
+      Try the multi-attribute tail queries above — that's where reranking changes the order most.
+    </div>
+  </div><!-- /s4 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 5 — Rank Change Analysis
+  ─────────────────────────────────────── -->
+  <div class="section" id="s5">
+    <div class="sec-hd">
+      <div class="sec-num">05</div>
+      <div class="sec-title">Where the Reranker Changed the Most</div>
+      <div class="sec-tag">last reranked search</div>
+    </div>
+
+    <div id="s5-empty">
+      <div class="callout callout-info">
+        <h4>No search yet</h4>
+        <p>Run a search in Section 4 above — the products the cross-encoder moved the most
+        (in either direction) from the hybrid order will appear here.</p>
+      </div>
+    </div>
+
+    <div id="s5-content" style="display:none">
+      <div class="rca-grid">
+        <div class="panel">
+          <div class="panel-title">Top 5 most promoted ↑ (hybrid rank → reranked rank)</div>
+          <div id="rcaPromoted"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Top 5 most demoted ↓ (hybrid rank → reranked rank)</div>
+          <div id="rcaDemoted"></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /s5 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 6 — Pipeline Explainer
+  ─────────────────────────────────────── -->
+  <div class="section" id="s6">
+    <div class="sec-hd">
+      <div class="sec-num">06</div>
+      <div class="sec-title">The Two-Stage Pipeline</div>
+      <div class="sec-tag">funnel</div>
+    </div>
+
+    <div class="panel">
+      <div class="funnel">
+        <div class="funnel-step fs-w100">
+          <div class="fs-title">5,000 Products</div>
+          <div class="fs-sub">Full English v2 corpus (FAISS index + BM25 index)</div>
+        </div>
+
+        <div class="funnel-arrow">
+          <div class="fa-glyph">↓</div>
+          <div class="fa-tags">
+            <span class="fa-tag">BM25 top-100</span>
+            <span class="fa-tag">Dense top-100</span>
+            <span class="fa-tag">parallel via asyncio.gather</span>
+          </div>
+        </div>
+
+        <div class="funnel-step fs-w85">
+          <div class="fs-title">100 + 100 Candidates</div>
+          <div class="fs-sub">Two independent ranked lists, retrieved concurrently</div>
+        </div>
+
+        <div class="funnel-arrow">
+          <div class="fa-glyph">↓</div>
+          <div class="fa-tags">
+            <span class="fa-tag">RRF fusion (k=60)</span>
+            <span class="fa-tag fa-time">~50ms total</span>
+          </div>
+        </div>
+
+        <div class="funnel-step fs-w70">
+          <div class="fs-title">Top 50 (Hybrid)</div>
+          <div class="fs-sub">Reciprocal Rank Fusion — fused, deduplicated, ranked list</div>
+        </div>
+
+        <div class="funnel-arrow">
+          <div class="fa-glyph">↓</div>
+          <div class="fa-tags">
+            <span class="fa-tag">cross-encoder/ms-marco-MiniLM-L-6-v2</span>
+            <span class="fa-tag fa-time">~200ms (50 × ~4ms/pair)</span>
+          </div>
+        </div>
+
+        <div class="funnel-step fs-w55">
+          <div class="fs-title">Cross-Encoder Reranking</div>
+          <div class="fs-sub">Each (query, product) pair scored with full joint attention</div>
+        </div>
+
+        <div class="funnel-arrow">
+          <div class="fa-glyph">↓</div>
+          <div class="fa-tags">
+            <span class="fa-tag">sort by reranker_score</span>
+          </div>
+        </div>
+
+        <div class="funnel-step fs-w40">
+          <div class="fs-title">Top 20 Results</div>
+          <div class="fs-sub">Final ranking returned to the user</div>
+        </div>
+      </div>
+
+      <div class="funnel-total">
+        ~50ms hybrid + ~200ms reranker = ~250ms total
+        <span> · well within interactive search latency budgets</span>
+      </div>
+    </div>
+  </div><!-- /s6 -->
+
+</main>
+</div><!-- /layout -->
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   DATA — from products_v2_summary.json + products_v2.json
+══════════════════════════════════════ */
+const EN2 = {
+  cats:     ['Electronics', 'Fashion', 'Home Goods', 'Sports', 'Beauty'],
+  catKeys:  ['electronics', 'fashion', 'home_goods', 'sports', 'beauty'],
+  counts:   [1500, 1500, 750, 750, 500],
+  avgPrice: [256.19, 112.72, 150.07, 139.07, 33.72],
+  brands: [
+    { name: 'Nike',         count: 80 },
+    { name: 'New Balance',  count: 64 },
+    { name: 'Garmin',       count: 63 },
+    { name: 'Adidas',       count: 62 },
+    { name: 'Patagonia',    count: 61 },
+    { name: 'North Face',   count: 60 },
+    { name: 'Allbirds',     count: 60 },
+    { name: 'Lululemon',    count: 57 },
+    { name: 'Under Armour', count: 52 },
+    { name: 'Philips',      count: 49 },
+  ],
+  attrCoverage: [
+    {
+      label: 'Electronics with battery_life_hours',
+      pct: 58.5, color: 'var(--blue)',
+      sub: '878 / 1,500 electronics products specify a battery life (others are mains-powered)',
+    },
+    {
+      label: 'Sports products that are waterproof',
+      pct: 49.3, color: 'var(--green)',
+      sub: '370 / 750 sports products have attributes.waterproof = true',
+    },
+    {
+      label: 'Beauty products that are cruelty-free',
+      pct: 62.8, color: 'var(--purple)',
+      sub: '314 / 500 beauty products have attributes.cruelty_free = true',
+    },
+  ],
+};
+
+/* ══════════════════════════════════════
+   CHART DEFAULTS
+══════════════════════════════════════ */
+Chart.defaults.color       = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+Chart.defaults.font.family = 'ui-monospace, "Cascadia Code", monospace';
+Chart.defaults.font.size   = 11;
+Chart.defaults.plugins.legend.display = false;
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function usd(n) {
+  return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+function usdDec(n) {
+  return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function f4(n) { return Number(n).toFixed(4); }
+function truncate(s, n) {
+  s = String(s ?? '');
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+const CAT_EN = {
+  electronics: 'Electronics', fashion: 'Fashion',
+  home_goods:  'Home Goods',  sports:  'Sports', beauty: 'Beauty',
+};
+
+/* ══════════════════════════════════════
+   SECTION 1 — Dataset charts + tables
+══════════════════════════════════════ */
+function buildS1() {
+  new Chart(document.getElementById('cCatCount'), {
+    type: 'bar',
+    data: {
+      labels: EN2.cats,
+      datasets: [{ data: EN2.counts, backgroundColor: '#1f6feb', borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { grid: { color: '#21262d' }, ticks: { callback: v => v.toLocaleString() }, min: 0, max: 1700 },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ` ${c.parsed.x.toLocaleString()} products` } } },
+    },
+  });
+
+  new Chart(document.getElementById('cAvgPrice'), {
+    type: 'bar',
+    data: {
+      labels: EN2.cats,
+      datasets: [{ data: EN2.avgPrice, backgroundColor: '#e3b341', borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { grid: { color: '#21262d' }, ticks: { callback: v => '$' + v.toLocaleString('en-US') } },
+        y: { grid: { display: false }, ticks: { color: '#e6edf3' } },
+      },
+      plugins: { tooltip: { callbacks: { label: c => ' ' + usdDec(c.parsed.x) + ' avg' } } },
+    },
+  });
+
+  const maxCnt = EN2.brands[0].count;
+  document.getElementById('tBrands').innerHTML =
+    `<thead><tr><th>#</th><th>Brand</th><th class="r">Products</th><th>Share</th></tr></thead><tbody>` +
+    EN2.brands.map((b, i) => `<tr>
+      <td class="td-muted">${i + 1}</td>
+      <td style="font-weight:600">${esc(b.name)}</td>
+      <td class="td-r td-mono c-blue">${b.count}</td>
+      <td>
+        <div class="mini-bar" style="width:80px">
+          <div class="mini-fill" style="width:${Math.round(b.count / maxCnt * 100)}%;background:var(--blue)"></div>
+        </div>
+      </td>
+    </tr>`).join('') + `</tbody>`;
+
+  document.getElementById('attrCoverage').innerHTML = EN2.attrCoverage.map(a => `
+    <div class="attr-row">
+      <div class="attr-top">
+        <div class="attr-lbl">${esc(a.label)}</div>
+        <div class="attr-pct" style="color:${a.color}">${a.pct.toFixed(1)}%</div>
+      </div>
+      <div class="attr-bar"><div class="attr-fill" style="width:${a.pct}%;background:${a.color}"></div></div>
+      <div class="attr-sub">${esc(a.sub)}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   SECTION 3 — Async fourway eval fetch
+══════════════════════════════════════ */
+let FOURWAY_MEAN = null;
+
+async function buildS3() {
+  const pendEl = document.getElementById('s3-pending');
+  const contEl = document.getElementById('s3-content');
+  try {
+    const r = await fetch('../../evals/fourway_results.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    pendEl.style.display = 'none';
+    contEl.style.display = '';
+    renderS3(data);
+  } catch (_) {
+    pendEl.style.display = '';
+    contEl.style.display = 'none';
+  }
+}
+
+function renderS3(data) {
+  const m = data.mean ?? {};
+  const bm25v = m.bm25 ?? 0, densev = m.dense ?? 0, hybridv = m.hybrid ?? 0, rerankedv = m.reranked ?? 0;
+  FOURWAY_MEAN = m;
+
+  // Headline numbers
+  document.getElementById('hlBm25').textContent     = f4(bm25v);
+  document.getElementById('hlDense').textContent    = f4(densev);
+  document.getElementById('hlHybrid').textContent   = f4(hybridv);
+  document.getElementById('hlReranked').textContent = f4(rerankedv);
+
+  // Sidebar + pills
+  document.getElementById('sbBm25').textContent       = f4(bm25v);
+  document.getElementById('sbDense').textContent      = f4(densev);
+  document.getElementById('sbHybrid').textContent     = f4(hybridv);
+  document.getElementById('sbReranked').textContent   = f4(rerankedv);
+  document.getElementById('pillBm25').textContent     = `BM25 NDCG@10 = ${f4(bm25v)}`;
+  document.getElementById('pillDense').textContent    = `Dense NDCG@10 = ${f4(densev)}`;
+  document.getElementById('pillHybrid').textContent   = `Hybrid NDCG@10 = ${f4(hybridv)}`;
+  document.getElementById('pillReranked').textContent = `Reranked NDCG@10 = ${f4(rerankedv)}`;
+
+  // Live search NDCG labels
+  document.getElementById('ndcg-bm25').innerHTML     = `Mean NDCG@10: <b>${f4(bm25v)}</b>`;
+  document.getElementById('ndcg-dense').innerHTML    = `Mean NDCG@10: <b>${f4(densev)}</b>`;
+  document.getElementById('ndcg-hybrid').innerHTML   = `Mean NDCG@10: <b>${f4(hybridv)}</b>`;
+  document.getElementById('ndcg-reranked').innerHTML = `Mean NDCG@10: <b>${f4(rerankedv)}</b>`;
+
+  const legendOpts = {
+    display: true,
+    labels: { color: '#e6edf3', font: { size: 11 }, padding: 14 },
+  };
+  const DS_SETS = (labels, getter) => [
+    {
+      label: 'BM25',
+      data: labels.map(l => getter(l, 'bm25')),
+      backgroundColor: 'rgba(139,148,158,.55)',
+      borderColor: '#8b949e', borderWidth: 1, borderRadius: 3,
+    },
+    {
+      label: 'Dense',
+      data: labels.map(l => getter(l, 'dense')),
+      backgroundColor: 'rgba(88,166,255,.55)',
+      borderColor: '#58a6ff', borderWidth: 1, borderRadius: 3,
+    },
+    {
+      label: 'Hybrid',
+      data: labels.map(l => getter(l, 'hybrid')),
+      backgroundColor: 'rgba(63,185,80,.55)',
+      borderColor: '#3fb950', borderWidth: 1, borderRadius: 3,
+    },
+    {
+      label: 'Reranked',
+      data: labels.map(l => getter(l, 'reranked')),
+      backgroundColor: 'rgba(188,140,255,.55)',
+      borderColor: '#bc8cff', borderWidth: 1, borderRadius: 3,
+    },
+  ];
+  const yOpts = { min: 0, max: 1.05, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(2) } };
+  const xOpts = { grid: { display: false } };
+
+  Chart.defaults.plugins.legend.display = true;
+
+  const tierData = data.by_tier ?? {};
+  const tierOrder = ['head', 'torso', 'tail'].filter(t => t in tierData);
+  const tierLabels = tierOrder.length ? tierOrder : Object.keys(tierData);
+  new Chart(document.getElementById('cTier'), {
+    type: 'bar',
+    data: {
+      labels: tierLabels.map(t => t.charAt(0).toUpperCase() + t.slice(1)),
+      datasets: DS_SETS(tierLabels, (l, k) => tierData[l]?.[k] ?? 0),
+    },
+    options: { scales: { x: xOpts, y: yOpts }, plugins: { legend: legendOpts } },
+  });
+
+  const catData = data.by_category ?? {};
+  const catKeys = EN2.catKeys.filter(c => c in catData);
+  const catLabels = (catKeys.length ? catKeys : Object.keys(catData));
+  new Chart(document.getElementById('cCatNdcg'), {
+    type: 'bar',
+    data: {
+      labels: catLabels.map(c => CAT_EN[c] || c),
+      datasets: DS_SETS(catLabels, (l, k) => catData[l]?.[k] ?? 0),
+    },
+    options: {
+      scales: { x: { ...xOpts, ticks: { font: { size: 10 } } }, y: yOpts },
+      plugins: { legend: legendOpts },
+    },
+  });
+
+  // ── Scatter: Hybrid NDCG (x) vs Reranked NDCG (y) ──
+  const queries = data.queries ?? [];
+  const tierColor = { head: '#8b949e', torso: '#58a6ff', tail: '#bc8cff' };
+  const scatterDatasets = ['head', 'torso', 'tail'].map(tier => ({
+    label: tier.charAt(0).toUpperCase() + tier.slice(1),
+    data: queries.filter(q => (q.tier || '').toLowerCase() === tier)
+                  .map(q => ({ x: q.hybrid ?? 0, y: q.reranked ?? 0 })),
+    backgroundColor: tierColor[tier],
+    borderColor: tierColor[tier],
+    pointRadius: 5,
+    pointHoverRadius: 7,
+  }));
+  scatterDatasets.push({
+    label: 'y = x',
+    type: 'line',
+    data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    borderColor: 'rgba(139,148,158,.5)',
+    borderDash: [5, 4],
+    borderWidth: 1.5,
+    pointRadius: 0,
+    fill: false,
+  });
+  new Chart(document.getElementById('cScatter'), {
+    type: 'scatter',
+    data: { datasets: scatterDatasets },
+    options: {
+      scales: {
+        x: { min: 0, max: 1.05, title: { display: true, text: 'Hybrid NDCG@10', color: '#8b949e' }, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(1) } },
+        y: { min: 0, max: 1.05, title: { display: true, text: 'Reranked NDCG@10', color: '#8b949e' }, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(1) } },
+      },
+      plugins: { legend: legendOpts },
+    },
+  });
+
+  Chart.defaults.plugins.legend.display = false;
+
+  if (!queries.length) return;
+
+  function tierBadge(t) {
+    const k = (t || '').toLowerCase();
+    const cls = k === 'head' ? 't-head' : k === 'torso' ? 't-torso' : 't-tail';
+    return `<span class="tier ${cls}">${t}</span>`;
+  }
+  function winBadge(w) {
+    const map = {
+      bm25:     ['win-bm25',     'BM25'],
+      dense:    ['win-dense',    'Dense'],
+      hybrid:   ['win-hybrid',   'Hybrid'],
+      reranked: ['win-reranked', 'Reranked'],
+    };
+    const [cls, lbl] = map[w] || ['win-bm25', '—'];
+    return `<span class="win-badge ${cls}">${lbl}</span>`;
+  }
+
+  const sorted = [...queries].sort((a, b) => (b.reranked ?? 0) - (a.reranked ?? 0));
+
+  document.getElementById('tPerQuery').innerHTML =
+    `<thead><tr>
+      <th>Query</th><th>Tier</th>
+      <th class="r">BM25</th><th class="r">Dense</th><th class="r">Hybrid</th><th class="r">Reranked</th>
+      <th>Winner</th>
+    </tr></thead><tbody>` +
+    sorted.map(q => {
+      const winner = q.winner ?? (() => {
+        const vals = { bm25: q.bm25 ?? 0, dense: q.dense ?? 0, hybrid: q.hybrid ?? 0, reranked: q.reranked ?? 0 };
+        return Object.entries(vals).sort((a, b) => b[1] - a[1])[0][0];
+      })();
+      const bigWin = (q.reranked ?? 0) - (q.hybrid ?? 0) > 0.1;
+      function cell(val, mode) {
+        let cls = winner === mode ? ' td-win' : '';
+        if (mode === 'reranked' && bigWin) cls = ' td-bigwin';
+        return `<td class="td-r td-mono${cls}">${f4(val)}</td>`;
+      }
+      return `<tr${bigWin ? ' class="row-bigwin"' : ''}>
+        <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+            title="${esc(q.query)}">${esc(q.query)}</td>
+        <td>${tierBadge(q.tier)}</td>
+        ${cell(q.bm25,     'bm25')}
+        ${cell(q.dense,    'dense')}
+        ${cell(q.hybrid,   'hybrid')}
+        ${cell(q.reranked, 'reranked')}
+        <td>${winBadge(winner)}</td>
+      </tr>`;
+    }).join('') + `</tbody>`;
+}
+
+/* ══════════════════════════════════════
+   SECTION 4 — Live Four-way Search
+══════════════════════════════════════ */
+const API = 'http://localhost:8004';
+
+const SUGGESTED = [
+  'lightweight noise cancelling headphones for travel',
+  'waterproof running shoes for marathon',
+  'organic vitamin C serum sensitive skin',
+  'slim laptop long battery programming',
+];
+
+let LAST_RERANKED_FULL = null;
+let LAST_BY_ID = {};
+
+function buildS4() {
+  const wrap = document.getElementById('qChips');
+  SUGGESTED.forEach(q => {
+    const el = document.createElement('span');
+    el.className = 'q-chip';
+    el.title = q;
+    el.textContent = q;
+    el.onclick = () => { document.getElementById('qInput').value = q; runSearch(); };
+    wrap.appendChild(el);
+  });
+  document.getElementById('qBtn').addEventListener('click', runSearch);
+  document.getElementById('qInput').addEventListener('keydown', e => e.key === 'Enter' && runSearch());
+}
+
+async function runSearch() {
+  const q = document.getElementById('qInput').value.trim();
+  if (!q) return;
+
+  const enc = encodeURIComponent(q);
+  const spinner = '<div style="text-align:center;padding:28px 0"><span class="spin"></span></div>';
+  ['bm25','dense','hybrid','reranked'].forEach(m => { document.getElementById(`body-${m}`).innerHTML = spinner; });
+  document.getElementById('qStatus').textContent = 'fetching…';
+  document.getElementById('latWrap').style.display = 'none';
+  document.getElementById('s5-empty').style.display = '';
+  document.getElementById('s5-content').style.display = 'none';
+
+  const t0 = performance.now();
+  const [bR, dR, hR, rR] = await Promise.allSettled([
+    fetch(`${API}/search?mode=bm25&q=${enc}&limit=10`).then(r     => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(`${API}/search?mode=dense&q=${enc}&limit=10`).then(r    => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(`${API}/search?mode=hybrid&q=${enc}&limit=10`).then(r   => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(`${API}/search?mode=reranked&q=${enc}&limit=50`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  ]);
+  const ms = Math.round(performance.now() - t0);
+
+  const bm25Resp     = bR.status === 'fulfilled' ? bR.value : null;
+  const denseResp    = dR.status === 'fulfilled' ? dR.value : null;
+  const hybridResp   = hR.status === 'fulfilled' ? hR.value : null;
+  const rerankedResp = rR.status === 'fulfilled' ? rR.value : null;
+
+  const bm25r     = bm25Resp     ? (bm25Resp.results     ?? []) : null;
+  const denser    = denseResp    ? (denseResp.results    ?? []) : null;
+  const hybridr   = hybridResp   ? (hybridResp.results   ?? []) : null;
+  const rerankedr = rerankedResp ? (rerankedResp.results ?? []) : null;
+
+  LAST_BY_ID = {};
+  [bm25r, denser, hybridr, rerankedr].forEach(list => {
+    (list ?? []).forEach(p => { LAST_BY_ID[p.id] = p; });
+  });
+
+  const offline = (port, mod) =>
+    `<div style="padding:14px;color:var(--red);font-size:12px;line-height:1.9">
+      Backend not running on port ${port}<br>
+      <code>python3 -m uvicorn backend.${mod}:app --port ${port}</code>
+    </div>`;
+
+  if (!bm25r)     document.getElementById('body-bm25').innerHTML     = offline(8004, 'reranker_server');
+  if (!denser)    document.getElementById('body-dense').innerHTML    = offline(8004, 'reranker_server');
+  if (!hybridr)   document.getElementById('body-hybrid').innerHTML   = offline(8004, 'reranker_server');
+  if (!rerankedr) document.getElementById('body-reranked').innerHTML = offline(8004, 'reranker_server');
+
+  function priceStr(p) {
+    return (p.price ?? 0) > 0 ? `$${Number(p.price).toFixed(0)}` : '';
+  }
+
+  function renderCol(results, mode) {
+    if (!results) return;
+    if (!results.length) {
+      document.getElementById(`body-${mode}`).innerHTML = '<div class="placeholder">No results</div>';
+      return;
+    }
+
+    let normalize;
+    if (mode === 'dense') {
+      normalize = r => Math.round((r.embedding_score ?? 0) * 100);
+    } else if (mode === 'hybrid') {
+      const maxRrf = Math.max(...results.map(r => r.rrf_score ?? 0), 1e-9);
+      normalize = r => Math.round((r.rrf_score ?? 0) / maxRrf * 100);
+    } else if (mode === 'reranked') {
+      const scores = results.map(r => r.reranker_score ?? 0);
+      const min = Math.min(...scores), max = Math.max(...scores);
+      const range = (max - min) || 1e-9;
+      normalize = r => Math.round(((r.reranker_score ?? 0) - min) / range * 100);
+    } else {
+      const maxBm25 = Math.max(...results.map(r => r.bm25_score ?? 0), 1e-9);
+      normalize = r => Math.round((r.bm25_score ?? 0) / maxBm25 * 100);
+    }
+
+    const scoreColor = mode === 'bm25' ? 'var(--muted)'
+      : mode === 'dense' ? 'var(--blue)'
+      : mode === 'hybrid' ? 'var(--green)'
+      : 'var(--purple)';
+
+    const display = mode === 'reranked' ? results.slice(0, 10) : results.slice(0, 10);
+
+    document.getElementById(`body-${mode}`).innerHTML = display.map((p, idx) => {
+      const sc      = normalize(p);
+      const rank    = idx + 1;
+      const catEn   = CAT_EN[p.category] || p.category;
+      const subtitle = [p.brand, catEn, priceStr(p)].filter(Boolean).join(' · ');
+
+      let rowCls = '';
+      let chip = '';
+      if (mode === 'reranked') {
+        const rc = p.rank_change ?? 0;
+        if (rc > 3) rowCls = ' row-promo';
+        else if (rc < -3) rowCls = ' row-demo';
+        if (rc > 0) chip = `<span class="rc-chip rc-pos">+${rc}</span>`;
+        else if (rc < 0) chip = `<span class="rc-chip rc-neg">${rc}</span>`;
+        else chip = `<span class="rc-chip rc-zero">0</span>`;
+      }
+
+      return `<div class="res-row${rowCls}">
+        <div class="res-rank">${rank}</div>
+        <div class="res-body">
+          <div class="res-name" title="${esc(p.name)}">${esc(truncate(p.name, 35))}</div>
+          <div class="res-sub">${esc(subtitle)}</div>
+          <div class="res-meta">${chip}</div>
+        </div>
+        <div class="res-score" style="color:${scoreColor}">${sc}</div>
+      </div>`;
+    }).join('');
+  }
+
+  renderCol(bm25r,     'bm25');
+  renderCol(denser,    'dense');
+  renderCol(hybridr,   'hybrid');
+  renderCol(rerankedr, 'reranked');
+
+  // Latency stacked bar (from reranked response's latency_ms)
+  if (rerankedResp && rerankedResp.latency_ms) {
+    const { hybrid_ms, reranker_ms, total_ms } = rerankedResp.latency_ms;
+    const total = total_ms || (hybrid_ms + reranker_ms) || 1;
+    const hPct = Math.max(4, Math.round(hybrid_ms / total * 100));
+    const rPct = Math.max(4, 100 - hPct);
+    document.getElementById('latLabel').innerHTML =
+      `Hybrid <b>${hybrid_ms}ms</b> + Reranker <b>${reranker_ms}ms</b> = <b>${total_ms}ms</b>`;
+    document.getElementById('latHybridSeg').style.width = hPct + '%';
+    document.getElementById('latHybridSeg').textContent = hPct >= 12 ? `${hybrid_ms}ms` : '';
+    document.getElementById('latRerankSeg').style.width = rPct + '%';
+    document.getElementById('latRerankSeg').textContent = rPct >= 12 ? `${reranker_ms}ms` : '';
+    document.getElementById('latWrap').style.display = '';
+  }
+
+  // Section 5 — rank change analysis from full reranked candidate set
+  LAST_RERANKED_FULL = rerankedr;
+  renderS5(rerankedr);
+
+  const any = bm25r !== null || denser !== null || hybridr !== null || rerankedr !== null;
+  document.getElementById('qStatus').innerHTML = any
+    ? `<span style="color:var(--green)">✓</span> done (${ms}ms)`
+    : `<span style="color:var(--red)">✗ backend offline</span>`;
+}
+
+/* ══════════════════════════════════════
+   SECTION 5 — Rank Change Analysis
+══════════════════════════════════════ */
+function renderS5(results) {
+  const emptyEl = document.getElementById('s5-empty');
+  const contEl  = document.getElementById('s5-content');
+
+  if (!results || !results.length) {
+    emptyEl.style.display = '';
+    contEl.style.display = 'none';
+    return;
+  }
+
+  const withChange = results.filter(r => typeof r.rank_change === 'number');
+  const promoted = [...withChange].filter(r => r.rank_change > 0)
+    .sort((a, b) => b.rank_change - a.rank_change).slice(0, 5);
+  const demoted = [...withChange].filter(r => r.rank_change < 0)
+    .sort((a, b) => a.rank_change - b.rank_change).slice(0, 5);
+
+  function row(p, color) {
+    return `<div class="rca-row">
+      <div class="rca-name" title="${esc(p.name)}">${esc(truncate(p.name, 48))}</div>
+      <div class="rca-move">#${p.hybrid_rank} → <b>#${p.reranked_rank}</b>
+        <span class="rc-chip ${color > 0 ? 'rc-pos' : 'rc-neg'}">${color > 0 ? '+' : ''}${p.rank_change}</span>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('rcaPromoted').innerHTML = promoted.length
+    ? promoted.map(p => row(p, p.rank_change)).join('')
+    : '<div class="placeholder">No promotions &gt; 0 in this result set</div>';
+
+  document.getElementById('rcaDemoted').innerHTML = demoted.length
+    ? demoted.map(p => row(p, p.rank_change)).join('')
+    : '<div class="placeholder">No demotions &lt; 0 in this result set</div>';
+
+  emptyEl.style.display = 'none';
+  contEl.style.display = '';
+}
+
+/* ══════════════════════════════════════
+   SIDEBAR SCROLL TRACKING
+══════════════════════════════════════ */
+const SEC_IDS  = ['s1', 's2', 's3', 's4', 's5', 's6'];
+const SB_LINKS = document.querySelectorAll('.sb-a[href^="#"]');
+
+window.addEventListener('scroll', () => {
+  const st = window.scrollY + 80;
+  let active = 0;
+  SEC_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= st) active = i;
+  });
+  SB_LINKS.forEach((l, i) => l.classList.toggle('active', i === active));
+}, { passive: true });
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+buildS1();
+buildS3();
+buildS4();
+</script>
+</body>
+</html>
