@@ -64,7 +64,31 @@
       "Bash(curl -s \"http://localhost:8004/search?q=lightweight+waterproof+trail+running+shoes&mode=reranked&limit=10\")",
       "Bash(curl -s \"http://localhost:8004/search?q=running+shoes&mode=hybrid&limit=10\")",
       "Bash(rm -f /tmp/extracted*.js /tmp/reranked.json /tmp/hybrid.json)",
-      "Bash(pkill -f \"http.server 8090\")"
+      "Bash(pkill -f \"http.server 8090\")",
+      "WebFetch(domain:medium.com)",
+      "WebFetch(domain:arxiv.org)",
+      "Bash(curl -s \"http://localhost:8005/health\")",
+      "Bash(curl -s \"http://localhost:8005/search?q=laptop&limit=2\")",
+      "Bash(curl -s \"http://localhost:8005/search?q=lightweight+wireless+headphones+with+40+hour+battery+for+travel&limit=2\")",
+      "Bash(curl -s \"http://localhost:8005/search?q=laptop&limit=1\")",
+      "Bash(curl -s \"http://localhost:8005/search?q=lightweight+wireless+headphones+with+40+hour+battery+for+travel&limit=1\")",
+      "Bash(curl -s \"http://localhost:8005/routing_stats\")",
+      "Bash(curl -s \"http://localhost:8005/compare?q=running+shoes&limit=1\")",
+      "Bash(curl -s http://localhost:8005/health)",
+      "Bash(curl -s \"http://localhost:8005/search?q=lightweight%20noise%20cancelling%20headphones%20for%20travel&limit=2\")",
+      "Bash(curl -s \"http://localhost:8005/search?q=headphones&limit=2\")",
+      "Read(//proc/**)",
+      "Bash(sample 63483 2 -mayDie)",
+      "Bash(curl -s -m 2 http://localhost:8005/health)",
+      "Bash(npx playwright *)",
+      "Bash(mkdir -p /tmp/day5verify)",
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Bash(python3 -m http.server 8099)",
+      "Bash(disown)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8099/frontend/inspector-ui/index_day5.html)",
+      "Bash(pkill -f \"http.server 8099\")",
+      "Bash(curl -s \"http://localhost:8005/search?q=waterproof%20trail%20running%20shoes%20marathon&limit=1\")"
     ]
   }
 }

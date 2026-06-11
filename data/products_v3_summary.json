@@ -1,0 +1,31 @@
+{
+  "total_count": 5000,
+  "count_by_category": {
+    "electronics": 1500,
+    "fashion": 1500,
+    "home_goods": 750,
+    "sports": 750,
+    "beauty": 500
+  },
+  "avg_price_by_category": {
+    "electronics": 256.19,
+    "fashion": 112.72,
+    "home_goods": 150.07,
+    "sports": 139.07,
+    "beauty": 33.72
+  },
+  "top_10_brands": [
+    "Nike",
+    "New Balance",
+    "Garmin",
+    "Adidas",
+    "Patagonia",
+    "North Face",
+    "Allbirds",
+    "Lululemon",
+    "Under Armour",
+    "Philips"
+  ],
+  "in_stock_count": 4533,
+  "in_stock_pct": 90.7
+}

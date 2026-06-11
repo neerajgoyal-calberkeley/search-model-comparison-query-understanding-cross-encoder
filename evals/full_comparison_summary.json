@@ -1,0 +1,53 @@
+{
+  "source_files": {
+    "fourway": "fourway_results.json",
+    "pipeline": "pipeline_results.json"
+  },
+  "ndcg_at_10": {
+    "Day 1 BM25": {
+      "overall": 0.911986,
+      "head": 0.859985,
+      "torso": 0.965613,
+      "tail": 0.893569
+    },
+    "Day 2 Dense": {
+      "overall": 0.900517,
+      "head": 0.958194,
+      "torso": 0.937848,
+      "tail": 0.856404
+    },
+    "Day 3 Hybrid": {
+      "overall": 0.912257,
+      "head": 0.917213,
+      "torso": 0.958982,
+      "tail": 0.879454
+    },
+    "Day 4 Reranked": {
+      "overall": 0.942935,
+      "head": 0.9729,
+      "torso": 0.928109,
+      "tail": 0.942831
+    },
+    "Day 5 Pipeline": {
+      "overall": 0.941776,
+      "head": 0.936677,
+      "torso": 0.966327,
+      "tail": 0.92711
+    }
+  },
+  "best_algorithm": {
+    "overall": "Day4",
+    "head": "Day4",
+    "torso": "Day1/5",
+    "tail": "Day4"
+  },
+  "routing": {
+    "pct_tail_to_full_pipeline": 50.0,
+    "pct_head_or_torso_to_hybrid": 50.0
+  },
+  "pipeline_vs_always_rerank": {
+    "pipeline_mean_ndcg": 0.941776,
+    "always_rerank_mean_ndcg": 0.942935,
+    "delta": -0.001159
+  }
+}
