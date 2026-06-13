@@ -1,76 +1,122 @@
-# Bi-Encoder Dense Retrieval — NDCG Delta Over BM25
+# Hybrid RRF Search — Mandarin Dataset
 
-Day 2 of a 7-day search architecture series. Upgrades the Day 1 
-BM25 baseline to a multilingual bi-encoder using 
-sentence-transformers and FAISS vector search.
+Day 3 of a 7-day search architecture series. Combines BM25 and 
+bi-encoder dense retrieval using Reciprocal Rank Fusion (RRF),
+tested on a Mandarin Chinese product dataset.
 
 ## What This Is
 
-A semantic search system over 5,000 Korean ecommerce products,
-built using 9 AI agents running in parallel. Demonstrates where
-bi-encoder dense retrieval beats BM25 — and where it doesn't.
+A hybrid search system over 5,000 Mandarin ecommerce products,
+built using 9 AI agents running in parallel. Demonstrates that
+neither BM25 nor bi-encoder alone is optimal — combining them
+with RRF outperforms both on tail queries.
 
-## The Core Upgrade — Bi-Encoder Dense Retrieval
+## The Core Upgrade — Hybrid Retrieval with RRF
 
-BM25 matches exact keywords. The bi-encoder understands meaning.
+Day 1 BM25 wins on exact keyword matches.
+Day 2 bi-encoder wins on semantic and cross-language queries.
+Day 3 asks: can we get the best of both?
 
-How it works:
-- Two neural networks share the same architecture
-- Product encoder: runs offline, encodes all 5,000 products
-  into 768-dimensional vectors, stored in FAISS index
-- Query encoder: runs at search time, encodes the query
-- FAISS finds nearest product vectors by cosine similarity
-- Similar meanings land near each other regardless of words or language
+Answer: yes, with Reciprocal Rank Fusion.
 
-Model: paraphrase-multilingual-MiniLM-L12-v2
-- Supports 50+ languages including Korean, Mandarin, English
-- Products encoded offline in ~3 minutes
-- Query encoded at search time in ~5ms
+How RRF works:
+- Run BM25 → get top 100 products ranked by keyword score
+- Run bi-encoder → get top 100 products ranked by cosine similarity
+- For each product compute: 1/(60+rank_bm25) + 1/(60+rank_dense)
+- Re-sort by RRF score — products strong in both rise to the top
+- Return top 20
 
-## Why Korean — The Real Test
+Why RRF works:
+- Scale-independent: BM25 scores are unbounded, cosine is 0-1
+  Adding them directly means BM25 always dominates
+  RRF uses only ranks — scale doesn't matter
+- Zero training data required
+- Backed by Cormack et al. 2009, adopted by OpenSearch 2024
 
-BM25 was designed for English keyword matching. On Korean:
-- Hangul characters don't exist in an English-trained index
-- BM25 scores near zero on Korean queries
-- Bi-encoder handles Korean natively through multilingual training
+Why top 100 from each before fusion:
+A product might be rank 85 in BM25 but rank 2 in bi-encoder.
+Taking only top 20 from each would miss it entirely.
+Taking 100 gives RRF enough to work with.
 
-Results:
-| Algorithm | NDCG@10 on Korean |
-|-----------|-------------------|
-| BM25 | 0.0932 |
-| Bi-encoder | 0.4291 |
-| Delta | +0.3359 |
+## Why Mandarin — The Hardest Case for BM25
 
-## The Fair English Comparison
+Mandarin has no spaces between words. Without jieba tokenization:
+  "无线耳机" → one giant unsearchable token
+With jieba:
+  "无线耳机" → ["无线", "耳机"] — two matchable tokens
 
-Same dataset, same queries, only the algorithm changes:
+jieba is a Chinese word segmentation library that inserts the
+word boundaries BM25 needs. Without it, BM25 is essentially
+broken on Mandarin. With it, BM25 becomes competitive again.
+
+## Three-Way Eval Results — NDCG@10
 
 | Algorithm | Overall | Head | Torso | Tail |
 |-----------|---------|------|-------|------|
-| BM25 | 0.9414 | 1.000 | 0.935 | 0.911 |
-| Bi-encoder | 0.8846 | 0.863 | 0.914 | 0.874 |
+| BM25 + jieba | 0.9239 | 0.999 | 0.896 | 0.876 |
+| Bi-encoder | 0.8094 | 0.777 | 0.862 | 0.790 |
+| Hybrid RRF | 0.9139 | 0.920 | 0.859 | 0.963 |
 
-BM25 wins on English — exact matching is hard to beat when
-language and vocabulary align. Bi-encoder wins on:
-- Semantic tail queries: "road cycling helmet lightweight" +0.33
-- Cross-language queries: Korean queries against Korean products
+Key finding: Hybrid wins decisively on tail queries (0.963 vs 0.876).
+BM25 wins on head queries (0.999) — exact matching near perfect
+on simple one-word queries. The real value of hybrid is tail.
 
-## Key Finding — The Dumbbell Case
+## The Surprising Finding — RRF Rescues Zero-Score Queries
 
-"Dumbbells" query: BM25 scored 1.0, bi-encoder scored 0.0.
-Investigation revealed the synthetic dataset had products like
-"CamelBak Dumbbells" — wrong brand, coherent name. BM25 matched
-the keyword blindly. Bi-encoder correctly identified the product
-wasn't semantically a dumbbell. Data quality problem, not algorithm.
+Query: "进口牛皮软底舒适平跟女士工作鞋"
+(imported leather soft-sole comfortable flat women's work shoes)
+BM25: 0.000 — complete failure
+Dense: 0.000 — complete failure
+Hybrid: 0.855 — rescued through combination effect
 
-## Eval Improvements — Batch Grading
+Both algorithms individually failed. But they failed on different
+products. RRF promoted the products both found to some degree,
+which happened to be partially relevant. Two unreliable signals
+combined into one useful signal.
 
-First eval run: 1,200 API calls, 40% failure rate from rate limits.
-Fixed with batch grading: one API call grades all 10 results
-simultaneously. 120 total calls, near-zero failure rate.
+## Why Hybrid Does Not Always Beat BM25
+
+With jieba tokenization BM25 is already near-perfect on head
+queries (0.999). Adding dense signal via RRF slightly dilutes
+this — dense introduces noise on simple queries where BM25 is
+already optimal. The hybrid advantage is concentrated on tail.
+
+This directly motivates Day 5's query routing: send head queries
+to BM25/hybrid at 50ms, send tail queries to the full reranker
+pipeline at 255ms.
 
 ## How To Run
 
 Install dependencies:
 pip3 install -r backend/requirements.txt
 pip3 install -r backend/requirements_day2.txt
+pip3 install jieba
+
+Start hybrid backend (Mandarin):
+python3 -m uvicorn backend.hybrid_server:app --reload --port 8003
+
+Open UIs:
+open frontend/search-ui/index_hybrid.html
+open frontend/inspector-ui/index_day3.html
+
+Run three-way eval:
+python3 evals/grade_hybrid.py
+
+## Research Basis
+
+RRF: Cormack, Clarke, Buettcher. SIGIR 2009.
+     "Reciprocal Rank Fusion outperforms Condorcet and
+      individual rank learning methods"
+Hybrid retrieval: arXiv 2401.04055 — 5.8x Recall@10 over
+     dense-only on MS MARCO benchmark
+Chinese tokenization: jieba — standard Chinese NLP library
+BGE-M3: arXiv 2402.03216 — unified dense+sparse+multi-vector
+     for 100+ languages (production upgrade path)
+
+## What Day 4 Fixes
+
+Hybrid RRF gets the right products into the top 50. But the
+ranking order within those 50 is still imperfect. A product
+at hybrid rank 22 might be more relevant than hybrid rank 1.
+Day 4 adds a cross-encoder reranker that sees query and product
+together — correcting the ranking order with high accuracy.
