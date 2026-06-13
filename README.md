@@ -1,109 +1,76 @@
-# BM25 Ecommerce Search — 8-Agent AI System
+# Bi-Encoder Dense Retrieval — NDCG Delta Over BM25
 
-Day 1 of a 7-day search architecture series. Builds a complete 
-ecommerce search stack from scratch using 8 AI agents running 
-in parallel.
+Day 2 of a 7-day search architecture series. Upgrades the Day 1 
+BM25 baseline to a multilingual bi-encoder using 
+sentence-transformers and FAISS vector search.
 
 ## What This Is
 
-A working keyword search system over 5,000 English ecommerce 
-products, built in 2.5 hours using 8 specialized AI agents. 
-This is the baseline — every subsequent day's algorithm is 
-measured against it.
+A semantic search system over 5,000 Korean ecommerce products,
+built using 9 AI agents running in parallel. Demonstrates where
+bi-encoder dense retrieval beats BM25 — and where it doesn't.
 
-## The 8 Agents
+## The Core Upgrade — Bi-Encoder Dense Retrieval
 
-| Agent | Role | Output |
-|-------|------|--------|
-| Agent 1 | Orchestrator | PLAN.md — task decomposition |
-| Agent 2 | Data prep | data/products.json — 5,000 English products |
-| Agent 3 | Search backend | BM25 REST API on port 8000 |
-| Agent 4 | Search UI | frontend/search-ui/index.html |
-| Agent 5 | Intelligent search | Query parsing, filter extraction |
-| Agent 6 | Evals | Golden dataset, NDCG@10 scorer |
-| Agent 7 | Inspector UI | Dataset distribution, algo comparison |
-| Agent 8 | Research | Best practices from arXiv |
-| Agent 9 | Landing page | frontend/landing/index.html |
+BM25 matches exact keywords. The bi-encoder understands meaning.
 
-## The Algorithm — BM25
+How it works:
+- Two neural networks share the same architecture
+- Product encoder: runs offline, encodes all 5,000 products
+  into 768-dimensional vectors, stored in FAISS index
+- Query encoder: runs at search time, encodes the query
+- FAISS finds nearest product vectors by cosine similarity
+- Similar meanings land near each other regardless of words or language
 
-BM25 (Best Match 25) is a ranking function that scores documents
-by term frequency and inverse document frequency. It is the 
-industry baseline — every search system is benchmarked against it.
+Model: paraphrase-multilingual-MiniLM-L12-v2
+- Supports 50+ languages including Korean, Mandarin, English
+- Products encoded offline in ~3 minutes
+- Query encoded at search time in ~5ms
 
-Key properties:
-- Pure math — no neural network, no training, no GPU needed
-- Splits text into tokens, matches exact keywords
-- Penalizes long documents, rewards rare terms
-- Fast: indexes 5,000 products in ~120ms
+## Why Korean — The Real Test
 
-Failure modes:
-- "Cozy winter footwear" scores zero on "warm insulated boots"
-  — no token overlap despite identical meaning
-- Breaks completely on Korean and Mandarin without
-  language-specific tokenizers
+BM25 was designed for English keyword matching. On Korean:
+- Hangul characters don't exist in an English-trained index
+- BM25 scores near zero on Korean queries
+- Bi-encoder handles Korean natively through multilingual training
 
-## Three UI Surfaces
+Results:
+| Algorithm | NDCG@10 on Korean |
+|-----------|-------------------|
+| BM25 | 0.0932 |
+| Bi-encoder | 0.4291 |
+| Delta | +0.3359 |
 
-Search UI: shoppers search 5,000 products using keyword search
-Inspector UI: engineers analyze dataset distribution and NDCG results
-Landing page: entry point linking all surfaces
+## The Fair English Comparison
 
-## Eval Results — NDCG@10
+Same dataset, same queries, only the algorithm changes:
 
-| Tier | NDCG@10 | Notes |
-|------|---------|-------|
-| Overall | 0.9414 | Strong baseline |
-| Head | 0.9995 | Near perfect on single-word queries |
-| Torso | 0.9476 | Good on 3-5 word queries |
-| Tail | 0.9117 | Degrades on complex semantic queries |
+| Algorithm | Overall | Head | Torso | Tail |
+|-----------|---------|------|-------|------|
+| BM25 | 0.9414 | 1.000 | 0.935 | 0.911 |
+| Bi-encoder | 0.8846 | 0.863 | 0.914 | 0.874 |
 
-Best category: Sports (0.9582)
-Worst category: Fashion (0.9286)
+BM25 wins on English — exact matching is hard to beat when
+language and vocabulary align. Bi-encoder wins on:
+- Semantic tail queries: "road cycling helmet lightweight" +0.33
+- Cross-language queries: Korean queries against Korean products
 
-Worst individual query: "lightweight waterproof jacket for hiking 
-and travel" — NDCG 0.63. BM25 matched "lightweight" and 
-"waterproof" but missed the jacket intent entirely. This failure 
-directly motivates Day 2's semantic search upgrade.
+## Key Finding — The Dumbbell Case
 
-## Eval Methodology
+"Dumbbells" query: BM25 scored 1.0, bi-encoder scored 0.0.
+Investigation revealed the synthetic dataset had products like
+"CamelBak Dumbbells" — wrong brand, coherent name. BM25 matched
+the keyword blindly. Bi-encoder correctly identified the product
+wasn't semantically a dumbbell. Data quality problem, not algorithm.
 
-- 60 fixed test queries (12 per category)
-- Queries sampled BEFORE running any algorithm
-- LLM-as-judge grading: 0=not relevant, 1=partial,
-  2=relevant, 3=perfect
-- Metric: NDCG@10 — position-weighted ranking quality
-- Honest limitation: LLM grades are synthetic, not human labels.
-  Valid for relative comparison, not absolute quality claims.
+## Eval Improvements — Batch Grading
+
+First eval run: 1,200 API calls, 40% failure rate from rate limits.
+Fixed with batch grading: one API call grades all 10 results
+simultaneously. 120 total calls, near-zero failure rate.
 
 ## How To Run
 
 Install dependencies:
 pip3 install -r backend/requirements.txt
-
-Start backend:
-python3 -m uvicorn backend.server:app --reload --port 8000
-
-Open search UI:
-open frontend/search-ui/index.html
-
-Run evals:
-python3 evals/grade.py
-
-## Key Architectural Decision — Why BM25 First
-
-BM25 is the baseline every production search system is measured 
-against. Starting here forces honest measurement: any upgrade 
-must beat 0.9414 NDCG on English to be worth the complexity cost.
-
-## What Day 2 Fixes
-
-BM25 scores near-zero on Korean because Hangul tokens don't 
-exist in an English-trained index. Day 2 replaces BM25 with a 
-multilingual bi-encoder that handles Korean, Mandarin, and 
-English natively.
-
-## Research Basis
-
-BM25: Robertson & Zaragoza, Foundations and Trends in 
-Information Retrieval, 2009
+pip3 install -r backend/requirements_day2.txt
