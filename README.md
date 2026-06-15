@@ -1,155 +1,190 @@
-# Query Routing Pipeline — Smart Latency Optimization
+# LLM vs. Cross-Encoder Rerankers with Multi-Agent Search Stack
 
-Day 5 of a 7-day search architecture series. Adds automatic
-query routing on top of the full search pipeline, sending each
-query to the right algorithm based on its complexity.
+A production-grade ecommerce search system built using 9 AI agents 
+running in parallel. Compares LLM reasoning rerankers against 
+cross-encoder rerankers across a full search stack: BM25 → 
+bi-encoder → hybrid RRF → cross-encoder → LLM chain-of-thought.
 
 ## What This Is
 
-A unified search pipeline over 5,000 English ecommerce products
-that automatically classifies each query and routes it to the
-appropriate algorithm. The goal is compute efficiency — not
-quality improvement.
+A complete search stack that progressively adds retrieval and 
+reranking layers, culminating in a head-to-head comparison between 
+a cross-encoder reranker (ms-marco-MiniLM-L-6-v2) and an LLM 
+reasoning reranker (claude-haiku) using chain-of-thought prompting.
 
-## The Core Insight — Not Every Query Needs the Reranker
+Built using 9 specialized AI agents running in parallel — each 
+owning one slice of the system: data preparation, backend server, 
+search UI, intelligent search, evals, inspector UI, research, 
+landing page, and orchestration.
 
-Day 4 showed the reranker wins on head and tail queries but
-loses to BM25 on torso queries. More importantly:
-- Head/torso queries are 70-80% of total search volume
-- Running 200ms cross-encoder on every "laptop" search wastes
-  compute with minimal quality gain
-- Tail queries are where purchase intent is highest and the
-  reranker adds the most value
+## The Search Stack
 
-Solution: classify each query, route to the right algorithm.
+### Layer 1 — BM25 Keyword Search
+- Algorithm: BM25 with whitespace tokenization
+- Dataset: 5,000 English products
+- NDCG@10: 0.9414 overall, 0.9995 head, 0.9117 tail
+- Failure mode: semantic queries score near zero.
+  "Cozy winter footwear" scores 0 against "warm insulated boots"
 
-## The Routing Logic
+### Layer 2 — Bi-Encoder Dense Retrieval
+- Model: paraphrase-multilingual-MiniLM-L12-v2 + FAISS
+- Dataset: 5,000 Korean products
+- BM25 on Korean: 0.0932 (broken without Korean tokenizer)
+- Bi-encoder on Korean: 0.4291
+- Fix: multilingual transformer handles 50+ languages natively
 
-Query classifier runs in <1ms — rule-based, no API call:
+### Layer 3 — Hybrid RRF Retrieval
+- Algorithm: BM25 + bi-encoder fused with Reciprocal Rank Fusion
+- Dataset: 5,000 Mandarin products with jieba tokenization
+- RRF formula: score = 1/(60+rank_bm25) + 1/(60+rank_dense)
+- Tail query improvement: 0.876 → 0.963 NDCG
+- Research: arXiv 2401.04055 — 5.8x Recall@10 over dense-only
 
-head (1-2 words):
-  → hybrid only: ~50ms
-  Example: "headphones", "laptop", "yoga mat"
+### Layer 4 — Cross-Encoder Reranker (Cross-Encoder Baseline)
+- Model: cross-encoder/ms-marco-MiniLM-L-6-v2
+- Two-stage: hybrid top 50 → cross-encoder rerank → top 20
+- Latency: ~50ms hybrid + ~200ms reranker = ~250ms total
+- Four-way NDCG@10:
+  BM25: 0.9120 | Dense: 0.9005 | Hybrid: 0.9123 | Reranked: 0.9429
+- Key finding: reranker inferred Apple brand relationship from
+  "iPhone charger" query — promoted Apple charging pad from
+  hybrid rank 8 to rank 1 through joint query-product encoding
 
-torso (3-5 words, fewer than 2 signals):
-  → hybrid only: ~50ms
-  Example: "wireless noise cancelling headphones"
+### Layer 5 — Query Routing Pipeline
+- Routes head/torso queries to hybrid (~50ms)
+- Routes tail queries to full reranker pipeline (~255ms)
+- Pipeline NDCG: 0.9418 vs always-reranking 0.9429 (-0.001)
+- Latency savings: 26.8% on CPU, projected ~60% on GPU
+- Key finding: routing doesn't hurt quality —
+  pipeline matches reranked within measurement noise
 
-tail (6+ words OR 2+ signals):
-  → full pipeline: ~255ms
-  Example: "lightweight noise cancelling headphones for travel"
+### Layer 6 — LLM Reasoning Reranker (this repo's focus)
+- Model: claude-haiku-4-5-20251001
+- Chain-of-thought: decompose query → check each criterion →
+  use world knowledge for brand attributes → score 0-3
+- Latency: ~50ms hybrid + ~8,000ms LLM = ~8,000ms total (CPU)
+- Eval: 30 tail queries, cross-encoder vs LLM head-to-head
 
-Tail signals (need 2+ for 3-5 word queries to be tail):
-  - Price constraint: "under $100", "below $50", "budget"
-  - Specific attribute: "waterproof", "noise cancelling",
-    "cruelty-free", "anti-aging", "HEPA", "non-slip"
-  - Use-case phrase: "for hiking", "for sensitive skin",
-    "for gaming", "for hot sleepers"
+## Head-to-Head Eval Results — 30 Tail Queries, NDCG@10
 
-## Complete 5-Algorithm Comparison — Same Dataset
+| Algorithm | NDCG@10 | Avg Latency |
+|-----------|---------|-------------|
+| Cross-Encoder | 0.9402 | ~250ms |
+| LLM Reasoning | 0.9271 | ~8,000ms |
+| Delta | -0.013 | +7,750ms |
 
-All algorithms evaluated on identical dataset (products_v2.json)
-and identical 60 queries. Apples-to-apples comparison.
+Cross-encoder wins on both quality and latency.
 
-| Algorithm | Overall | Head | Torso | Tail |
-|-----------|---------|------|-------|------|
-| BM25 | 0.9120 | 0.860 | 0.966 | 0.894 |
-| Dense | 0.9005 | 0.958 | 0.938 | 0.856 |
-| Hybrid | 0.9123 | 0.917 | 0.959 | 0.879 |
-| Reranked | 0.9429 | 0.973 | 0.928 | 0.943 |
-| Pipeline | 0.9418 | 0.937 | 0.966 | 0.927 |
+### Where LLM Reranker wins (+0.1 to +0.2 NDCG):
+- "slim laptop under 1.5kg for programming 10 hour battery" +0.197
+- "adjustable dumbbells for small home gym space saving" +0.128
+- "true wireless earbuds with active noise cancellation 8 hour battery" +0.127
+- "men's leather boots for hiking waterproof durable" +0.116
+- "slim fit chinos for office wear breathable cotton" +0.116
 
-Algorithm wins by tier:
-  Head: Reranked wins (0.973)
-  Torso: BM25 wins (0.966) — exact matching near perfect
-  Tail: Reranked wins (0.943), Pipeline matches (0.927)
-  Overall: Reranked wins (0.9429)
+These are multi-attribute queries with 4+ specific criteria where
+LLM criteria decomposition correctly identifies and checks each
+requirement independently.
 
-## Why Pipeline Does Not Win on NDCG
+### Where Cross-Encoder wins:
+- "espresso machine for home with milk frother" -0.191
+- "organic cruelty-free vitamin C serum for hyperpigmentation" -0.153
+- "waterproof trail running shoes wide feet under $120" -0.127
 
-The pipeline is not designed to improve NDCG. It routes 50%
-of queries to hybrid (cheaper) and 50% to the full reranker
-(expensive). Result:
-  Pipeline overall NDCG: 0.9418
-  Always reranking NDCG: 0.9429
-  Difference: 0.001 — within measurement noise
+## Why LLM Reranker Needs Further Investment to Outperform Cross-Encoder
 
-The win is efficiency:
-  Always reranking: 778ms average (CPU)
-  Pipeline routed:  570ms average (CPU)
-  Savings: 26.8% on CPU, projected ~60% on GPU
+**1. Zero-shot LLM without fine-tuning doesn't beat a domain-trained cross-encoder.**
+The cross-encoder was trained on MS MARCO — millions of query-document 
+relevance pairs. It has learned what ecommerce relevance looks like 
+at scale. Zero-shot Claude has general intelligence but no domain 
+adaptation to ecommerce search patterns.
 
-At 10M queries/day: millions in infrastructure savings
-with no measurable quality loss.
+**2. The cross-encoder trained on MS MARCO already captures most relevant signals.**
+Attributes like waterproof, lightweight, battery life, and use cases 
+are well-represented in MS MARCO training data. The cross-encoder 
+already handles these without needing explicit reasoning steps.
 
-## Eval Discipline — Dataset Consistency
+**3. LLM world knowledge adds reasoning transparency but not necessarily accuracy.**
+The LLM correctly reasons about criteria but on a synthetic product 
+catalog with fictional brands, its world knowledge cannot activate. 
+"TruSkin Vitamin C Serum" has no real-world brand history for the 
+LLM to draw on. On a real catalog with brands like Sony, The Ordinary, 
+and Patagonia, world knowledge would provide genuine signal.
 
-Initial comparison showed unexpected head query gap. Investigation
-revealed the comparison was using different product catalogs
-(products_v2.json vs products_v3.json). Fixed by running all
-algorithms on identical dataset.
+**4. The production case for LLM reranking is training data generation, not live reranking.**
+LLM grades with visible reasoning replace expensive human raters. 
+These grades train the cross-encoder to be better — this is exactly 
+what Amazon's DISKCO paper (WWW 2024) demonstrates. The LLM 
+teaches the cross-encoder to be better — this is exactly 
+what Amazon's DISKCO paper (WWW 2024) demonstrates. The LLM 
+teaches, the cross-encoder deploys. TaoSR1 (Taobao/Alibaba, 
+arXiv 2508.12365, 2025) shows the production path: fine-tune 
+an LLM with chain-of-thought reasoning on domain-specific 
+ecommerce data, then deploy with RL alignment (DPO + GRPO).
 
-Lesson: you can only compare algorithms fairly when the dataset
-is held constant. Changing two variables at once invalidates
-the comparison.
+## The 9 Agents
 
-## Routing Response Format
+| Agent | Role | Output |
+|-------|------|--------|
+| Agent 1 | Orchestrator | Architecture plan, task decomposition |
+| Agent 2 | Data prep | 5,000 English products with rich attributes |
+| Agent 3 | Search backend | Full stack backend — BM25 through LLM reranker |
+| Agent 4 | Search UI | Shopper-facing interface with algorithm toggle |
+| Agent 5 | Intelligent search | Query routing classifier |
+| Agent 6 | Evals | Golden dataset, NDCG@10, CE vs LLM comparison |
+| Agent 7 | Inspector UI | Engineer analytics, reasoning viewer |
+| Agent 8 | Research | arXiv papers, Coupang engineering blog |
+| Agent 9 | Landing page | Architecture narrative |
 
-Every response includes routing metadata:
-{
-  "query": "lightweight headphones for travel",
-  "query_tier": "tail",
-  "route_taken": "full_pipeline",
-  "latency_ms": {
-    "classification_ms": 0.2,
-    "bm25_retrieval_ms": 44,
-    "dense_retrieval_ms": 404,
-    "rrf_fusion_ms": 0.8,
-    "reranker_ms": 572,
-    "total_ms": 1023
-  }
-}
+## Three UI Surfaces
 
-Note: latency shown is CPU-bound on MacBook Air. Production
-GPU latency: dense ~10ms, reranker ~50ms, total ~100ms.
+Search UI: Two-column comparison — cross-encoder results left,
+LLM reasoning results right. Criteria chips show query 
+decomposition. Full reasoning text visible per result.
+
+Inspector UI: NDCG comparison charts, latency tradeoff 
+visualization, live reasoning viewer, per-query winner table.
+
+Landing page: Full architecture narrative from BM25 baseline
+through LLM reranker with eval results.
 
 ## How To Run
 
-Start Day 4 reranker backend (required):
+Install dependencies:
+pip3 install -r backend/requirements_day4.txt
+pip3 install -r backend/requirements_day6.txt
+
+Start cross-encoder backend:
 python3 -m uvicorn backend.reranker_server:app --reload --port 8004
 
-Start pipeline backend:
-python3 -m uvicorn backend.pipeline_server:app --reload --port 8005
+Start LLM reranker backend:
+python3 -m uvicorn backend.llm_reranker_server:app --reload --port 8006
 
-Test routing:
-curl "http://localhost:8005/search?q=headphones"
-curl "http://localhost:8005/search?q=lightweight+noise+cancelling+headphones+for+travel"
+Open search UI:
+open frontend/search-ui/index_day6.html
 
-Check routing stats:
-curl "http://localhost:8005/routing_stats"
+Open inspector UI:
+open frontend/inspector-ui/index_day6.html
 
-Open UIs:
-open frontend/search-ui/index_day5.html
-open frontend/inspector-ui/index_day5.html
-
-Run pipeline eval:
-python3 evals/grade_pipeline.py
+Run CE vs LLM eval (30 tail queries, ~15 minutes):
+python3 evals/grade_llm_rerank.py
 
 ## Research Basis
 
-Query routing: Amazon WWW 2024 — hierarchical query
-  classification improves search relevance
-Two-tier routing: rule-based heuristics (<1ms) for obvious
-  majority, lightweight classifier for ambiguous remainder
-Latency budgets: users abandon search after ~500ms.
-  p99 target for production search: 300ms.
-Coupang engineering blog (2024): same BM25 → embedding →
-  LLM progression. Hiring for reasoning LLM engineers (2025).
-
-## What Day 6 Adds
-
-LLM reasoning reranker with chain-of-thought. Instead of a
-cross-encoder scoring query-product pairs numerically, an LLM
-explains why each product is or isn't relevant before scoring.
-Motivated by TaoSR1 (Taobao/Alibaba, 2025) and Coupang's
-active hiring for reasoning LLM engineers.
+TaoSR1: Dong et al., Taobao/Alibaba, arXiv 2508.12365, 2025
+  — reasoning LLM for ecommerce relevance with SFT+DPO+GRPO
+DISKCO: Amazon, WWW 2024
+  — cross-encoder distillation, LLM grades as training labels
+LLM vs cross-encoder: arXiv 2403.10407
+  — cross-encoders match GPT-4 quality in-domain at lower cost
+Synthetic evals: arXiv 2405.07767
+  — LLM-as-judge within 5% of human labels
+Coupang engineering blog, 2024
+  — embedding retrieval augmenting term matching,
+    experimenting with fine-tuned LLMs for search quality
+Coupang job posting, 2025
+  — "reasoning LLM, Search Retrieval and Relevance"
+RRF: Cormack et al. 2009, OpenSearch 2024
+Hybrid retrieval: arXiv 2401.04055 — 5.8x Recall@10
+BM25: Robertson and Zaragoza, 2009
+MS MARCO: Bajaj et al. 2016 — benchmark for cross-encoder training

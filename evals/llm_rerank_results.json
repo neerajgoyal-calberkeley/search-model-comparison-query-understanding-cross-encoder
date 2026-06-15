@@ -1,0 +1,276 @@
+{
+  "evaluated_at": "2026-06-15T02:38:28.447875+00:00",
+  "dataset": "en_v2_tail",
+  "ce_backend": "http://localhost:8004",
+  "llm_backend": "http://localhost:8006",
+  "model": "claude-haiku-4-5-20251001",
+  "k": 10,
+  "query_count": 30,
+  "cross_encoder": {
+    "mean_ndcg_at_10": 0.940187,
+    "by_category": {
+      "beauty": 0.945828,
+      "electronics": 0.939233,
+      "fashion": 0.947722,
+      "home_goods": 0.931879,
+      "sports": 0.93153
+    }
+  },
+  "llm_reranker": {
+    "mean_ndcg_at_10": 0.927051,
+    "by_category": {
+      "beauty": 0.880805,
+      "electronics": 0.954865,
+      "fashion": 0.92565,
+      "home_goods": 0.888422,
+      "sports": 0.950595
+    }
+  },
+  "deltas": {
+    "llm_reranker_vs_cross_encoder": {
+      "mean_ndcg_at_10": -0.013136
+    }
+  },
+  "per_query": [
+    {
+      "query": "lightweight over-ear headphones 40 hour battery for travel",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.954463,
+      "llm_rerank_ndcg": 0.90935,
+      "delta": -0.045113,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "noise cancelling wireless earbuds gym waterproof",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.968196,
+      "llm_rerank_ndcg": 0.896072,
+      "delta": -0.072124,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "slim laptop under 1.5kg for programming 10 hour battery",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.801155,
+      "llm_rerank_ndcg": 0.998301,
+      "delta": 0.197146,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "smart watch with GPS and heart rate monitor for running",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.970929,
+      "llm_rerank_ndcg": 1.0,
+      "delta": 0.029071,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "mechanical keyboard with hot-swappable switches for gaming under $100",
+      "category": "electronics",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 1.0,
+      "delta": 0.0,
+      "best_backend": "tie"
+    },
+    {
+      "query": "portable power bank 20000mAh fast charging USB-C for travel",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.95884,
+      "llm_rerank_ndcg": 0.897749,
+      "delta": -0.061091,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "true wireless earbuds with active noise cancellation 8 hour battery",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.873535,
+      "llm_rerank_ndcg": 1.0,
+      "delta": 0.126465,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "fitness tracker waterproof with sleep tracking for swimming",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.933294,
+      "llm_rerank_ndcg": 0.908528,
+      "delta": -0.024766,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "ultrabook laptop lightweight long battery life for college students",
+      "category": "electronics",
+      "cross_encoder_ndcg": 0.992687,
+      "llm_rerank_ndcg": 0.983785,
+      "delta": -0.008902,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "waterproof trail running shoes wide feet under $120",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.967222,
+      "llm_rerank_ndcg": 0.840304,
+      "delta": -0.126918,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "moisture wicking long sleeve shirt cold weather running",
+      "category": "fashion",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 0.955024,
+      "delta": -0.044976,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "slim fit chinos for office wear breathable cotton",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.869117,
+      "llm_rerank_ndcg": 0.984944,
+      "delta": 0.115827,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "women's puffer jacket for winter lightweight packable",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.8681,
+      "llm_rerank_ndcg": 0.839782,
+      "delta": -0.028318,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "men's leather boots for hiking waterproof durable",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.883867,
+      "llm_rerank_ndcg": 1.0,
+      "delta": 0.116133,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "casual sneakers for everyday wear comfortable cushioned sole",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.963431,
+      "llm_rerank_ndcg": 0.946438,
+      "delta": -0.016993,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "crossbody bag for travel with multiple compartments",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.989614,
+      "llm_rerank_ndcg": 0.919022,
+      "delta": -0.070592,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "softshell jacket windproof for cycling in cold weather",
+      "category": "fashion",
+      "cross_encoder_ndcg": 0.988149,
+      "llm_rerank_ndcg": 0.971412,
+      "delta": -0.016737,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "high waisted leggings for yoga squat proof",
+      "category": "fashion",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 0.873926,
+      "delta": -0.126074,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "cordless vacuum for pet hair on hardwood floors",
+      "category": "home_goods",
+      "cross_encoder_ndcg": 0.871755,
+      "llm_rerank_ndcg": 0.900697,
+      "delta": 0.028942,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "air fryer large capacity for family meals digital display",
+      "category": "home_goods",
+      "cross_encoder_ndcg": 0.94025,
+      "llm_rerank_ndcg": 0.864812,
+      "delta": -0.075438,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "espresso machine for home with milk frother",
+      "category": "home_goods",
+      "cross_encoder_ndcg": 0.967652,
+      "llm_rerank_ndcg": 0.776343,
+      "delta": -0.191309,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "cooling mattress topper for hot sleepers queen size",
+      "category": "home_goods",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 0.966834,
+      "delta": -0.033166,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "small bedroom air purifier with HEPA filter quiet operation",
+      "category": "home_goods",
+      "cross_encoder_ndcg": 0.87974,
+      "llm_rerank_ndcg": 0.933424,
+      "delta": 0.053684,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "budget yoga mat beginners non-slip thick",
+      "category": "sports",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 1.0,
+      "delta": 0.0,
+      "best_backend": "tie"
+    },
+    {
+      "query": "adjustable dumbbells for small home gym space saving",
+      "category": "sports",
+      "cross_encoder_ndcg": 0.871755,
+      "llm_rerank_ndcg": 1.0,
+      "delta": 0.128245,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "cushioned trail running shoes long distance rocky terrain",
+      "category": "sports",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 0.91035,
+      "delta": -0.08965,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "lightweight cycling helmet with ventilation for road biking",
+      "category": "sports",
+      "cross_encoder_ndcg": 0.854365,
+      "llm_rerank_ndcg": 0.892029,
+      "delta": 0.037664,
+      "best_backend": "llm_reranker"
+    },
+    {
+      "query": "organic cruelty-free vitamin C serum for hyperpigmentation",
+      "category": "beauty",
+      "cross_encoder_ndcg": 1.0,
+      "llm_rerank_ndcg": 0.847536,
+      "delta": -0.152464,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "anti-aging retinol night cream sensitive skin fragrance free",
+      "category": "beauty",
+      "cross_encoder_ndcg": 0.8973,
+      "llm_rerank_ndcg": 0.878133,
+      "delta": -0.019167,
+      "best_backend": "cross_encoder"
+    },
+    {
+      "query": "fragrance free gentle face wash for sensitive acne prone skin",
+      "category": "beauty",
+      "cross_encoder_ndcg": 0.940185,
+      "llm_rerank_ndcg": 0.916746,
+      "delta": -0.023439,
+      "best_backend": "cross_encoder"
+    }
+  ]
+}

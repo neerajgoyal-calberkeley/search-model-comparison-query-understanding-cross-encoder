@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search Inspector — Day 6 · LLM Reasoning Reranker vs Cross-Encoder</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:     #0d1117;
+      --surf:   #161b22;
+      --surf2:  #1c2128;
+      --surf3:  #21262d;
+      --border: #30363d;
+      --text:   #e6edf3;
+      --muted:  #8b949e;
+      --blue:   #58a6ff;
+      --green:  #3fb950;
+      --yellow: #d29922;
+      --amber:  #e3b341;
+      --red:    #f85149;
+      --purple: #bc8cff;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      background: var(--bg); color: var(--text);
+      font-size: 12.5px; line-height: 1.55;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      position: sticky; top: 0; z-index: 900;
+      height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(13,17,23,.96); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
+    }
+    .nav-icon {
+      width: 22px; height: 22px; background: var(--purple); border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; color: #0d1117;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      font-size: 12px; color: var(--muted); text-decoration: none;
+      padding: 5px 12px; border-radius: 5px; transition: color .12s, background .12s;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+    .nav-links a.active { color: var(--purple); background: rgba(188,140,255,.1); }
+
+    /* ── Page header ── */
+    .pg-hd {
+      padding: 20px 24px 14px;
+      background: var(--surf); border-bottom: 1px solid var(--border);
+    }
+    .pg-hd h1 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+    .pg-hd h1 span { color: var(--purple); }
+    .pg-hd .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .pg-pills { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+    .pg-pill {
+      font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid;
+    }
+    .pp-gray   { color: var(--muted);  border-color: var(--border);              background: rgba(139,148,158,.07); }
+    .pp-blue   { color: var(--blue);   border-color: rgba(88,166,255,.3);        background: rgba(88,166,255,.07); }
+    .pp-green  { color: var(--green);  border-color: rgba(63,185,80,.3);         background: rgba(63,185,80,.07); }
+    .pp-purple { color: var(--purple); border-color: rgba(188,140,255,.3);       background: rgba(188,140,255,.07); }
+    .pp-red    { color: var(--red);    border-color: rgba(248,81,73,.3);         background: rgba(248,81,73,.07); }
+
+    /* ── Layout ── */
+    .layout { display: flex; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 195px; flex-shrink: 0;
+      position: sticky; top: 44px; height: calc(100vh - 44px);
+      overflow-y: auto; background: var(--surf); border-right: 1px solid var(--border);
+    }
+    .sb-grp { padding: 12px 13px 3px; font-size: 9.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+    .sb-a {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 14px; color: var(--muted); font-size: 11.5px;
+      text-decoration: none; border-left: 2px solid transparent;
+      transition: color .1s, background .1s;
+    }
+    .sb-a:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .sb-a.active { color: var(--purple); border-left-color: var(--purple); background: rgba(188,140,255,.07); }
+    .sb-kv { display: flex; justify-content: space-between; padding: 3px 14px; font-size: 11px; }
+    .sb-kv .k { color: var(--muted); }
+    .sb-kv .v { font-weight: 700; }
+    .sb-hr { border: none; border-top: 1px solid var(--border); margin: 7px 0; }
+
+    /* ── Main content ── */
+    .content { flex: 1; padding: 26px 26px 72px; max-width: 1440px; }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 54px; scroll-margin-top: 14px; }
+    .sec-hd {
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 22px;
+    }
+    .sec-num {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--muted);
+      background: var(--surf3); padding: 2px 7px; border-radius: 3px;
+    }
+    .sec-title { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+    .sec-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px;
+      text-transform: uppercase; letter-spacing: .06em;
+      background: rgba(188,140,255,.12); color: var(--purple); border: 1px solid rgba(188,140,255,.25);
+    }
+
+    /* ── Panels ── */
+    .panel {
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 15px 18px;
+    }
+    .panel-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin-bottom: 13px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 13px; }
+    .chart-md canvas { max-height: 260px; width: 100% !important; }
+
+    /* ── Tables ── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border);
+      text-align: left; white-space: nowrap;
+    }
+    thead th.r { text-align: right; }
+    tbody td { padding: 7px 10px; border-bottom: 1px solid rgba(48,54,61,.5); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,.025); }
+    .td-r { text-align: right; }
+    .td-mono { font-family: ui-monospace, monospace; font-size: 11.5px; }
+    .td-muted { color: var(--muted); }
+    .td-win { background: rgba(63,185,80,.14)  !important; color: var(--green)  !important; font-weight: 700; }
+    .td-lose { color: var(--muted); }
+
+    /* ── Headline row ── */
+    .headline-row {
+      display: flex; gap: 0; align-items: stretch; flex-wrap: wrap;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; margin-bottom: 14px; overflow: hidden;
+    }
+    .hl-block {
+      flex: 1; min-width: 150px; padding: 18px 22px;
+      border-right: 1px solid var(--border);
+    }
+    .hl-block:last-child { border-right: none; }
+    .hl-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+    .hl-num { font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+    .hl-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+    .hl-arrow {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+      padding: 0 18px; font-size: 18px; color: var(--muted); font-weight: 700;
+      border-right: 1px solid var(--border);
+    }
+
+    .c-blue   { color: var(--blue); }
+    .c-green  { color: var(--green); }
+    .c-red    { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-purple { color: var(--purple); }
+    .c-muted  { color: var(--muted); }
+    .c-amber  { color: var(--amber); }
+
+    /* ── Callouts ── */
+    .callout { border-radius: 7px; padding: 13px 16px; font-size: 12px; line-height: 1.65; }
+    .callout-info { background: rgba(88,166,255,.06);  border: 1px solid rgba(88,166,255,.22); }
+    .callout-pend { background: rgba(188,140,255,.06); border: 1px solid rgba(188,140,255,.25); }
+    .callout-warn { background: rgba(248,81,73,.06);   border: 1px solid rgba(248,81,73,.22); }
+    .callout h4 { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .callout-info h4 { color: var(--blue); }
+    .callout-pend h4 { color: var(--purple); }
+    .callout-warn h4 { color: var(--red); }
+    .callout p { color: var(--muted); margin-top: 0; }
+    .callout b { color: var(--text); }
+
+    /* ── Research / explainer cards ── */
+    .rc {
+      background: var(--surf2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 16px 18px; border-top-width: 3px;
+    }
+    .rc-arxiv {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: 9px;
+    }
+    .rc-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.35; }
+    .rc-body { font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+    .rc-body ul { margin: 8px 0 0 18px; }
+    .rc-body li { margin-bottom: 5px; }
+    .rc-hl { font-weight: 700; color: var(--text); }
+    .rc-example {
+      margin-top: 11px; padding: 9px 11px; background: var(--surf3);
+      border-radius: 5px; font-size: 11.5px; color: var(--text);
+      font-family: ui-monospace, monospace; line-height: 1.7;
+    }
+
+    /* ── Suggested queries / search ── */
+    .q-chips-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--muted); margin-bottom: 8px;
+    }
+    .q-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 11px; }
+    .q-chip {
+      font-size: 11px; padding: 5px 11px; border-radius: 12px;
+      background: var(--surf2); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; transition: color .1s, border-color .1s;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .q-chip:hover { color: var(--text); border-color: var(--purple); }
+    .search-row {
+      display: flex; gap: 9px; align-items: center;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 7px; padding: 12px 16px; margin-bottom: 11px;
+    }
+    .q-input {
+      flex: 1; height: 34px; background: var(--surf3);
+      border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text); font-family: inherit; font-size: 12.5px;
+      padding: 0 12px; outline: none; transition: border-color .15s;
+    }
+    .q-input:focus { border-color: var(--purple); }
+    .q-input::placeholder { color: var(--muted); }
+    .q-btn {
+      height: 34px; padding: 0 18px; background: var(--purple); color: #0d1117;
+      border: none; border-radius: 5px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity .12s;
+    }
+    .q-btn:hover { opacity: .85; }
+    .q-status { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    /* ── Criteria chips ── */
+    .criteria-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+    .criteria-chip {
+      font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(63,185,80,.1); color: var(--green); border: 1px solid rgba(63,185,80,.28);
+    }
+
+    /* ── Latency bar (2-segment) ── */
+    .lat-wrap { margin-bottom: 13px; }
+    .lat-label { font-size: 11px; color: var(--text); margin-bottom: 6px; font-family: ui-monospace, monospace; }
+    .lat-label b { color: var(--purple); }
+    .lat-bar {
+      display: flex; height: 24px; border-radius: 5px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surf3);
+    }
+    .lat-seg { display: flex; align-items: center; justify-content: center;
+      font-size: 9.5px; font-weight: 700; color: #0d1117; white-space: nowrap; overflow: hidden; }
+    .lat-seg-hybrid { background: var(--blue); }
+    .lat-seg-llm    { background: var(--purple); }
+    .lat-legend { display: flex; gap: 14px; margin-top: 7px; font-size: 10.5px; color: var(--muted); flex-wrap: wrap; }
+    .lat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+    /* ── Live reasoning result cards ── */
+    .res-panel { background: var(--surf); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .res-body { padding: 10px; min-height: 120px; max-height: 760px; overflow-y: auto; }
+    .placeholder { text-align: center; padding: 34px 0; color: var(--muted); font-size: 12px; }
+    .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid var(--border); border-top-color: var(--purple);
+      border-radius: 50%; animation: spin .65s linear infinite; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .llm-card {
+      background: var(--surf2); border: 1px solid var(--border); border-radius: 7px;
+      padding: 12px 14px; margin-bottom: 9px;
+      border-left: 3px solid transparent;
+    }
+    .llm-card:last-child { margin-bottom: 0; }
+    .llm-card.promo { border-left-color: var(--green); }
+    .llm-card.demo  { border-left-color: var(--red); }
+    .llm-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .llm-rank { font-size: 11px; color: var(--muted); flex-shrink: 0; width: 22px; text-align: right; }
+    .llm-name { font-size: 12.5px; font-weight: 700; color: var(--text); flex: 1; min-width: 140px; }
+    .llm-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(63,185,80,.14); color: var(--green); white-space: nowrap;
+    }
+    .llm-badge.na { background: rgba(139,148,158,.14); color: var(--muted); }
+    .rc-chip { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 3px; font-family: ui-monospace, monospace; white-space: nowrap; }
+    .rc-pos  { background: rgba(63,185,80,.16);  color: var(--green); }
+    .rc-neg  { background: rgba(248,81,73,.16);  color: var(--red); }
+    .rc-zero { background: rgba(139,148,158,.14); color: var(--muted); }
+    .rank-chip {
+      font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 3px;
+      background: var(--surf3); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; font-family: ui-monospace, monospace;
+    }
+    .llm-meta { font-size: 10.5px; color: var(--muted); margin-top: 4px; display: flex; gap: 9px; flex-wrap: wrap; }
+    .llm-meta b { color: var(--text); }
+
+    .reasoning-box {
+      margin-top: 8px; font-size: 11.5px; line-height: 1.6; color: var(--text);
+      background: var(--surf3); border: 1px solid var(--border); border-radius: 5px;
+      padding: 9px 11px; cursor: pointer;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .reasoning-box.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .reasoning-box.muted { color: var(--muted); font-style: italic; cursor: default; -webkit-line-clamp: unset; }
+    .reasoning-hint { font-size: 9.5px; color: var(--muted); margin-top: 3px; text-align: right; }
+
+    /* ── Key finding columns (Section 4) ── */
+    .cards-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 14px; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    @media (max-width: 1100px) {
+      .sidebar { display: none; }
+    }
+    @media (max-width: 720px) {
+      .grid2, .cards-row2 { grid-template-columns: 1fr; }
+      .headline-row { flex-direction: column; }
+      .hl-block, .hl-arrow { border-right: none; border-bottom: 1px solid var(--border); }
+      .hl-arrow { padding: 10px 0; transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="nav">
+  <a class="nav-brand" href="../landing/index.html">
+    <div class="nav-icon">C</div>
+    CoupangSearch
+  </a>
+  <div class="nav-links">
+    <a href="../landing/index.html">Landing</a>
+    <a href="../search-ui/index_day6.html">Search UI (Day 6)</a>
+    <a href="index_day5.html">Inspector (Day 5)</a>
+    <a href="index_day6.html" class="active">Inspector (Day 6)</a>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE HEADER ══════════ -->
+<div class="pg-hd">
+  <h1>Search Inspector — <span>Day 6 · LLM Reasoning Reranker vs Cross-Encoder</span></h1>
+  <div class="sub">English v2 dataset · 30 tail queries · cross-encoder (:8004, mode=reranked) vs claude-haiku-4-5 chain-of-thought reranker (:8006)</div>
+  <div class="pg-pills">
+    <span class="pg-pill pp-purple" id="pillCE">Cross-Encoder NDCG@10 = —</span>
+    <span class="pg-pill pp-green" id="pillLLM">LLM Reranker NDCG@10 = —</span>
+    <span class="pg-pill pp-red" id="pillDelta">Δ = —</span>
+    <span class="pg-pill pp-gray">~250ms vs ~8,000ms latency</span>
+    <span class="pg-pill pp-gray">:8006 / GET /search?q=...</span>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="sb-grp">Sections</div>
+  <a class="sb-a active" href="#s1">⊞ NDCG Comparison</a>
+  <a class="sb-a" href="#s2">▤ Latency Tradeoff</a>
+  <a class="sb-a" href="#s3">⇄ Live Reasoning</a>
+  <a class="sb-a" href="#s4">◈ Key Finding</a>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">NDCG@10 (30 tail queries)</div>
+  <div class="sb-kv"><span class="k">Cross-Encoder</span><span class="v c-purple" id="sbCE">—</span></div>
+  <div class="sb-kv"><span class="k">LLM Reranker</span><span class="v c-green" id="sbLLM">—</span></div>
+  <div class="sb-kv"><span class="k">Delta</span><span class="v c-red" id="sbDelta">—</span></div>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Latency</div>
+  <div class="sb-kv"><span class="k">Cross-Encoder</span><span class="v c-purple">~250ms</span></div>
+  <div class="sb-kv"><span class="k">LLM Reranker</span><span class="v c-green">~8,000ms</span></div>
+  <div class="sb-kv"><span class="k">Ratio</span><span class="v c-amber">~32x</span></div>
+
+  <div class="sb-hr"></div>
+  <div class="sb-grp">Backends</div>
+  <div class="sb-kv"><span class="k">Cross-Encoder</span><span class="v">:8004</span></div>
+  <div class="sb-kv"><span class="k">LLM Reranker</span><span class="v">:8006</span></div>
+  <div class="sb-kv"><span class="k">LLM Model</span><span class="v c-muted" style="font-size:9.5px">haiku-4-5</span></div>
+</aside>
+
+<!-- ══════════ CONTENT ══════════ -->
+<main class="content" id="mainContent">
+
+  <!-- ──────────────────────────────────────
+       SECTION 1 — NDCG Comparison
+  ─────────────────────────────────────── -->
+  <div class="section" id="s1">
+    <div class="sec-hd">
+      <div class="sec-num">01</div>
+      <div class="sec-title">Cross-Encoder vs LLM Reasoning Reranker — NDCG@10 on 30 Tail Queries</div>
+      <div class="sec-tag">llm_rerank_results.json</div>
+    </div>
+
+    <div id="s1-pending" style="display:none">
+      <div class="callout callout-pend">
+        <h4>⏳ Eval Pending</h4>
+        <p>Run: <code style="background:var(--surf3);padding:1px 5px;border-radius:3px;color:var(--blue)">python3 evals/grade_llm_rerank.py</code>
+        to generate <code style="background:var(--surf3);padding:1px 5px;border-radius:3px;color:var(--blue)">evals/llm_rerank_results.json</code>, then reload this page.</p>
+      </div>
+    </div>
+
+    <div id="s1-content" style="display:none">
+      <div class="headline-row">
+        <div class="hl-block">
+          <div class="hl-label">Cross-Encoder NDCG@10</div>
+          <div class="hl-num c-purple" id="hlCE">—</div>
+          <div class="hl-sub">Day 4 · hybrid top-50 → cross-encoder rerank</div>
+        </div>
+        <div class="hl-block">
+          <div class="hl-label">LLM Reranker NDCG@10</div>
+          <div class="hl-num c-green" id="hlLLM">—</div>
+          <div class="hl-sub">Day 6 · hybrid top-10 → claude-haiku-4-5 CoT rerank</div>
+        </div>
+        <div class="hl-block">
+          <div class="hl-label">Delta</div>
+          <div class="hl-num c-red" id="hlDelta">—</div>
+          <div class="hl-sub" id="hlDeltaSub">—</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:13px">
+        <div class="panel-title">NDCG@10 by category — Cross-Encoder vs LLM Reasoning Reranker</div>
+        <div class="chart-md"><canvas id="cCatNdcg"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Per-query breakdown — sorted by |Δ| descending (most interesting first)</div>
+        <div class="tbl-wrap"><table id="tQueries"></table></div>
+      </div>
+    </div>
+  </div><!-- /s1 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 2 — The Latency Tradeoff
+  ─────────────────────────────────────── -->
+  <div class="section" id="s2">
+    <div class="sec-hd">
+      <div class="sec-num">02</div>
+      <div class="sec-title">The Latency Tradeoff</div>
+      <div class="sec-tag">Day 4 :8004 vs Day 6 :8006</div>
+    </div>
+
+    <div class="headline-row">
+      <div class="hl-block">
+        <div class="hl-label">Cross-Encoder (Day 4)</div>
+        <div class="hl-num c-purple">~250<span style="font-size:18px">ms</span></div>
+        <div class="hl-sub">hybrid (~50ms) + cross-encoder rerank (~200ms)</div>
+      </div>
+      <div class="hl-arrow">≈32x</div>
+      <div class="hl-block">
+        <div class="hl-label">LLM Reranker (Day 6, CPU)</div>
+        <div class="hl-num c-green">~8,000<span style="font-size:18px">ms</span></div>
+        <div class="hl-sub">hybrid (~50-1500ms) + one batched CoT call to claude-haiku-4-5 (~6-8s)</div>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <p>
+        <b>LLM reasoning costs ~32x the latency for -0.013 NDCG on tail queries at zero-shot.</b>
+        Production case: fine-tuning + offline label generation.
+      </p>
+    </div>
+  </div><!-- /s2 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 3 — Live LLM Reasoning
+  ─────────────────────────────────────── -->
+  <div class="section" id="s3">
+    <div class="sec-hd">
+      <div class="sec-num">03</div>
+      <div class="sec-title">Live LLM Reasoning</div>
+      <div class="sec-tag">:8006 / GET /search?limit=10</div>
+    </div>
+
+    <div class="q-chips-label">Suggested queries — click to run</div>
+    <div class="q-chips" id="qChips"></div>
+
+    <div class="search-row">
+      <input class="q-input" id="qInput" type="text"
+             placeholder="Search 5,000 products — query goes to the Day 6 LLM reasoning reranker (:8006)"
+             autocomplete="off"/>
+      <button class="q-btn" id="qBtn">▶ Search</button>
+      <span class="q-status" id="qStatus"></span>
+    </div>
+
+    <div class="lat-wrap" id="latWrap" style="display:none">
+      <div class="lat-label" id="latLabel"></div>
+      <div class="lat-bar" id="latBar">
+        <div class="lat-seg lat-seg-hybrid" id="segHybrid"></div>
+        <div class="lat-seg lat-seg-llm"    id="segLlm"></div>
+      </div>
+      <div class="lat-legend">
+        <span><span class="lat-dot" style="background:var(--blue)"></span>Hybrid retrieval (BM25 + dense → RRF)</span>
+        <span><span class="lat-dot" style="background:var(--purple)"></span>LLM chain-of-thought rerank</span>
+      </div>
+    </div>
+
+    <div class="criteria-row" id="criteriaRow" style="display:none"></div>
+
+    <div class="res-panel">
+      <div class="res-body" id="resBody">
+        <div class="placeholder">Enter a query above (or click a suggestion) and click Search</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding:13px 16px;background:var(--surf);border:1px solid var(--border);
+                border-radius:6px;font-size:11.5px;color:var(--muted);line-height:1.75">
+      <span style="font-weight:700;color:var(--text)">How to read this:</span>
+      Each card shows the product's <span class="llm-badge">LLM X/3</span> relevance score
+      (claude-haiku-4-5's rubric: 0 = not relevant, 3 = perfectly relevant), the
+      rank-change chip (<span class="rc-chip rc-pos">+3</span> / <span class="rc-chip rc-neg">-2</span>)
+      showing how far the LLM moved it from its hybrid position, and the model's
+      full chain-of-thought reasoning in the box below — click a reasoning box to
+      expand/collapse it. The criteria chips above the results are the query's
+      decomposed requirements, extracted by the LLM in the same call.
+    </div>
+  </div><!-- /s3 -->
+
+
+  <!-- ──────────────────────────────────────
+       SECTION 4 — When LLM Reranking Helps vs Hurts
+  ─────────────────────────────────────── -->
+  <div class="section" id="s4">
+    <div class="sec-hd">
+      <div class="sec-num">04</div>
+      <div class="sec-title">When LLM Reranking Helps vs Hurts</div>
+      <div class="sec-tag">analysis · 30 tail queries</div>
+    </div>
+
+    <div class="cards-row2">
+      <div class="rc" style="border-top-color:var(--green)">
+        <div class="rc-arxiv" style="color:var(--green)">LLM Wins (+0.1 to +0.2 NDCG)</div>
+        <div class="rc-title">Multi-Attribute, Decomposable Queries</div>
+        <div class="rc-body">
+          <ul>
+            <li>Multi-attribute queries with <span class="rc-hl">4+ specific criteria</span> (form factor, weight, battery life, use case, brand) benefit from explicit step-by-step criteria decomposition.</li>
+            <li>Queries where <span class="rc-hl">criteria decomposition matters</span> — the LLM enumerates each requirement and checks every candidate against all of them, rather than a single learned relevance signal.</li>
+          </ul>
+        </div>
+        <div class="rc-example">
+          "slim laptop under 1.5kg for programming 10 hour battery"<br>
+          → <span class="c-green" style="font-weight:700">LLM +0.197 NDCG</span> vs cross-encoder
+        </div>
+      </div>
+
+      <div class="rc" style="border-top-color:var(--purple)">
+        <div class="rc-arxiv" style="color:var(--purple)">Cross-Encoder Wins</div>
+        <div class="rc-title">Synthetic Brands &amp; Simple Attribute Queries</div>
+        <div class="rc-body">
+          <ul>
+            <li>Queries about products from <span class="rc-hl">synthetic / fictional brands</span> — the LLM's world knowledge about real brand product lines doesn't transfer, so it adds noise instead of signal.</li>
+            <li><span class="rc-hl">Simple attribute queries</span> the cross-encoder already handles well via direct query-document cross-attention, where the LLM's extra reasoning step doesn't add information — only latency.</li>
+          </ul>
+        </div>
+        <div class="rc-example">
+          "espresso machine for home with milk frother"<br>
+          → <span class="c-red" style="font-weight:700">Cross-Encoder +0.191 NDCG</span> (LLM -0.191 vs CE)
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <h4>Production Upgrade Path</h4>
+      <p>
+        <b>Production upgrade:</b> fine-tune LLM on real Coupang query-product pairs (TaoSR1 approach).
+        World knowledge activates on real brands like <b>Sony</b>, <b>The Ordinary</b>, <b>Patagonia</b>.
+        Zero-shot on synthetic catalogs is primarily useful for generating cross-encoder training labels.
+      </p>
+    </div>
+  </div><!-- /s4 -->
+
+</main>
+</div><!-- /layout -->
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function f4(n) { return Number(n).toFixed(4); }
+function f3(n) { return Number(n).toFixed(3); }
+function truncate(s, n) {
+  s = String(s ?? '');
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+function fmtPrice(n) { return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+const CAT_EN = {
+  electronics: 'Electronics', fashion: 'Fashion',
+  home_goods:  'Home Goods',  sports:  'Sports', beauty: 'Beauty',
+};
+const CAT_ORDER = ['electronics', 'fashion', 'home_goods', 'sports', 'beauty'];
+
+/* ══════════════════════════════════════
+   CHART DEFAULTS
+══════════════════════════════════════ */
+Chart.defaults.color       = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+Chart.defaults.font.family = 'ui-monospace, "Cascadia Code", monospace';
+Chart.defaults.font.size   = 11;
+Chart.defaults.plugins.legend.display = false;
+
+/* ══════════════════════════════════════
+   SECTION 1 — NDCG comparison
+══════════════════════════════════════ */
+async function buildS1() {
+  const pendEl = document.getElementById('s1-pending');
+  const contEl = document.getElementById('s1-content');
+
+  let data = null;
+  try {
+    const r = await fetch('../../evals/llm_rerank_results.json', { cache: 'no-cache' });
+    if (r.ok) data = await r.json();
+  } catch (_) {}
+
+  if (!data) {
+    pendEl.style.display = '';
+    contEl.style.display = 'none';
+    return;
+  }
+
+  pendEl.style.display = 'none';
+  contEl.style.display = '';
+
+  const ceNdcg  = data.cross_encoder?.mean_ndcg_at_10  ?? 0;
+  const llmNdcg = data.llm_reranker?.mean_ndcg_at_10   ?? 0;
+  const delta   = data.deltas?.llm_reranker_vs_cross_encoder?.mean_ndcg_at_10 ?? (llmNdcg - ceNdcg);
+  const winner  = delta > 0 ? 'LLM reranker wins' : delta < 0 ? 'cross-encoder wins' : 'tie';
+  const winnerColor = delta > 0 ? 'c-green' : delta < 0 ? 'c-red' : 'c-muted';
+
+  // Headline boxes
+  document.getElementById('hlCE').textContent  = f4(ceNdcg);
+  document.getElementById('hlLLM').textContent = f4(llmNdcg);
+  const hlDelta = document.getElementById('hlDelta');
+  hlDelta.textContent = (delta >= 0 ? '+' : '') + f3(delta);
+  hlDelta.className = 'hl-num ' + winnerColor;
+  document.getElementById('hlDeltaSub').textContent = `(${winner})`;
+
+  // Header pills + sidebar
+  document.getElementById('pillCE').textContent  = `Cross-Encoder NDCG@10 = ${f4(ceNdcg)}`;
+  document.getElementById('pillLLM').textContent = `LLM Reranker NDCG@10 = ${f4(llmNdcg)}`;
+  const pillDelta = document.getElementById('pillDelta');
+  pillDelta.textContent = `Δ = ${(delta >= 0 ? '+' : '') + f3(delta)} (${winner})`;
+  pillDelta.className = 'pg-pill ' + (delta < 0 ? 'pp-red' : delta > 0 ? 'pp-green' : 'pp-gray');
+
+  document.getElementById('sbCE').textContent    = f4(ceNdcg);
+  document.getElementById('sbLLM').textContent   = f4(llmNdcg);
+  const sbDelta = document.getElementById('sbDelta');
+  sbDelta.textContent = (delta >= 0 ? '+' : '') + f3(delta);
+  sbDelta.className = 'v ' + winnerColor;
+
+  // Per-category bar chart
+  const cats   = CAT_ORDER.filter(c => c in (data.cross_encoder?.by_category ?? {}));
+  const ceVals  = cats.map(c => data.cross_encoder.by_category[c]);
+  const llmVals = cats.map(c => data.llm_reranker.by_category[c]);
+
+  Chart.defaults.plugins.legend.display = true;
+  new Chart(document.getElementById('cCatNdcg'), {
+    type: 'bar',
+    data: {
+      labels: cats.map(c => CAT_EN[c] || c),
+      datasets: [
+        {
+          label: 'Cross-Encoder (Day 4)',
+          data: ceVals,
+          backgroundColor: 'rgba(188,140,255,.55)',
+          borderColor: '#bc8cff', borderWidth: 1, borderRadius: 3,
+        },
+        {
+          label: 'LLM Reranker (Day 6)',
+          data: llmVals,
+          backgroundColor: 'rgba(63,185,80,.55)',
+          borderColor: '#3fb950', borderWidth: 1, borderRadius: 3,
+        },
+      ],
+    },
+    options: {
+      scales: {
+        x: { grid: { display: false } },
+        y: { min: 0, max: 1.05, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(2) } },
+      },
+      plugins: {
+        legend: { labels: { color: '#e6edf3', padding: 14 } },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(4)}` } },
+      },
+    },
+  });
+  Chart.defaults.plugins.legend.display = false;
+
+  // Per-query table — sorted by |delta| descending
+  const perQuery = [...(data.per_query ?? [])].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+  const rows = perQuery.map(q => {
+    const ce  = q.cross_encoder_ndcg;
+    const llm = q.llm_rerank_ndcg;
+    const best = q.best_backend; // "cross_encoder" | "llm_reranker" | "tie"
+
+    const ceCls  = best === 'cross_encoder' ? 'td-mono td-win'  : 'td-mono td-lose';
+    const llmCls = best === 'llm_reranker'  ? 'td-mono td-win'  : 'td-mono td-lose';
+
+    let winnerLabel, winnerCls;
+    if (best === 'cross_encoder')      { winnerLabel = 'Cross-Encoder'; winnerCls = 'c-purple'; }
+    else if (best === 'llm_reranker')  { winnerLabel = 'LLM Reranker';  winnerCls = 'c-green';  }
+    else                                { winnerLabel = 'Tie';           winnerCls = 'c-muted';  }
+
+    return `<tr>
+      <td title="${esc(q.query)}">${esc(truncate(q.query, 64))}</td>
+      <td class="td-muted">${esc(CAT_EN[q.category] || q.category)}</td>
+      <td class="td-r ${ceCls}">${f4(ce)}</td>
+      <td class="td-r ${llmCls}">${f4(llm)}</td>
+      <td class="${winnerCls}" style="font-weight:700">${winnerLabel}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tQueries').innerHTML =
+    `<thead><tr><th>Query</th><th>Category</th><th class="r">CE NDCG</th><th class="r">LLM NDCG</th><th>Winner</th></tr></thead>` +
+    `<tbody>${rows}</tbody>`;
+}
+
+/* ══════════════════════════════════════
+   SECTION 3 — Live LLM Reasoning Viewer
+══════════════════════════════════════ */
+const LLM_API = 'http://localhost:8006';
+
+const SUGGESTED3 = [
+  'slim laptop under 1.5kg for programming 10 hour battery',
+  "men's leather boots for hiking waterproof durable",
+  'organic cruelty-free vitamin C serum for hyperpigmentation',
+];
+
+function buildS3() {
+  const wrap = document.getElementById('qChips');
+  SUGGESTED3.forEach(q => {
+    const el = document.createElement('span');
+    el.className = 'q-chip';
+    el.title = q;
+    el.textContent = q;
+    el.onclick = () => { document.getElementById('qInput').value = q; runLlmSearch(); };
+    wrap.appendChild(el);
+  });
+  document.getElementById('qBtn').addEventListener('click', runLlmSearch);
+  document.getElementById('qInput').addEventListener('keydown', e => e.key === 'Enter' && runLlmSearch());
+}
+
+async function runLlmSearch() {
+  const q = document.getElementById('qInput').value.trim();
+  if (!q) return;
+
+  document.getElementById('resBody').innerHTML =
+    '<div style="text-align:center;padding:28px 0"><span class="spin"></span></div>';
+  document.getElementById('qStatus').textContent = 'fetching… (LLM call can take several seconds)';
+  document.getElementById('latWrap').style.display = 'none';
+  document.getElementById('criteriaRow').style.display = 'none';
+
+  const t0 = performance.now();
+  let data;
+  try {
+    const r = await fetch(`${LLM_API}/search?q=${encodeURIComponent(q)}&limit=10`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    data = await r.json();
+  } catch (e) {
+    document.getElementById('resBody').innerHTML =
+      `<div style="padding:14px;color:var(--red);font-size:12px;line-height:1.9">
+        LLM reranker backend not running on port 8006<br>
+        <code style="background:var(--surf3);padding:1px 5px;border-radius:3px;color:var(--blue)">python3 -m uvicorn backend.llm_reranker_server:app --port 8006</code>
+      </div>`;
+    document.getElementById('qStatus').innerHTML = `<span style="color:var(--red)">✗ backend offline</span>`;
+    return;
+  }
+  const ms = Math.round(performance.now() - t0);
+
+  const results = data.results ?? [];
+  const lat = data.latency_ms ?? {};
+
+  // ── Criteria chips ──
+  const criteria = data.criteria ?? [];
+  const criteriaRow = document.getElementById('criteriaRow');
+  if (criteria.length) {
+    criteriaRow.innerHTML = criteria.map(c => `<span class="criteria-chip">${esc(c)}</span>`).join('');
+    criteriaRow.style.display = '';
+  } else {
+    criteriaRow.style.display = 'none';
+  }
+
+  // ── Latency bar: Hybrid Xms + LLM Xms = Total Xms ──
+  const hybridMs = lat.hybrid_ms ?? 0;
+  const llmMs    = lat.llm_ms;
+  const totalMs  = lat.total_ms ?? (hybridMs + (llmMs ?? 0));
+  const denom    = totalMs || 1;
+
+  const hybridPct = Math.max(hybridMs > 0 ? 4 : 0, Math.round(hybridMs / denom * 100));
+  const llmPct    = llmMs != null ? Math.max(llmMs > 0 ? 4 : 0, 100 - hybridPct) : 0;
+
+  const segHybrid = document.getElementById('segHybrid');
+  segHybrid.style.width = (llmMs != null ? hybridPct : 100) + '%';
+  segHybrid.textContent = `${Math.round(hybridMs)}ms`;
+
+  const segLlm = document.getElementById('segLlm');
+  if (llmMs != null) {
+    segLlm.style.width = llmPct + '%';
+    segLlm.textContent = `${Math.round(llmMs)}ms`;
+    segLlm.style.display = '';
+  } else {
+    segLlm.style.display = 'none';
+  }
+
+  document.getElementById('latLabel').innerHTML = llmMs != null
+    ? `Hybrid <b style="color:var(--blue)">${Math.round(hybridMs)}ms</b> + LLM <b>${Math.round(llmMs)}ms</b> = <b>${Math.round(totalMs)}ms</b> total`
+    : `Hybrid <b style="color:var(--blue)">${Math.round(hybridMs)}ms</b> (LLM unavailable) = <b>${Math.round(totalMs)}ms</b> total`;
+  document.getElementById('latWrap').style.display = '';
+
+  // ── Results ──
+  if (!results.length) {
+    document.getElementById('resBody').innerHTML = '<div class="placeholder">No results</div>';
+    document.getElementById('qStatus').innerHTML = `<span style="color:var(--green)">✓</span> done (${ms}ms)`;
+    return;
+  }
+
+  document.getElementById('resBody').innerHTML = results.map((p, idx) => {
+    const rank = p.reranked_rank ?? idx + 1;
+    const rc   = p.rank_change ?? 0;
+
+    let cardCls = '';
+    if (rc > 2) cardCls = ' promo';
+    else if (rc < -2) cardCls = ' demo';
+
+    let rcChip;
+    if (rc > 0)      rcChip = `<span class="rc-chip rc-pos">+${rc}</span>`;
+    else if (rc < 0) rcChip = `<span class="rc-chip rc-neg">${rc}</span>`;
+    else             rcChip = `<span class="rc-chip rc-zero">0</span>`;
+
+    const llmBadge = p.llm_score == null
+      ? `<span class="llm-badge na">LLM —</span>`
+      : `<span class="llm-badge">LLM ${p.llm_score}/3</span>`;
+
+    const hybridChip = p.hybrid_rank != null ? `<span class="rank-chip">Hybrid #${p.hybrid_rank}</span>` : '';
+
+    const reasoning = p.llm_score == null
+      ? `<div class="reasoning-box muted">reasoning unavailable</div>`
+      : `<div class="reasoning-box" onclick="this.classList.toggle('expanded')">${esc(p.llm_reasoning || '')}</div>
+         <div class="reasoning-hint">click to expand/collapse</div>`;
+
+    return `<div class="llm-card${cardCls}">
+      <div class="llm-card-top">
+        <span class="llm-rank">#${rank}</span>
+        <span class="llm-name" title="${esc(p.name)}">${esc(truncate(p.name, 80))}</span>
+        ${llmBadge}
+        ${hybridChip}
+        ${rcChip}
+      </div>
+      <div class="llm-meta">
+        <span><b>${esc(p.brand)}</b></span>
+        <span>${esc(CAT_EN[p.category] || p.category)}</span>
+        <span class="c-green" style="font-weight:700">${fmtPrice(p.price)}</span>
+      </div>
+      ${reasoning}
+    </div>`;
+  }).join('');
+
+  document.getElementById('qStatus').innerHTML = `<span style="color:var(--green)">✓</span> done (${ms}ms)`;
+}
+
+/* ══════════════════════════════════════
+   SIDEBAR SCROLL TRACKING
+══════════════════════════════════════ */
+const SEC_IDS  = ['s1', 's2', 's3', 's4'];
+const SB_LINKS = document.querySelectorAll('.sb-a[href^="#"]');
+
+window.addEventListener('scroll', () => {
+  const st = window.scrollY + 80;
+  let active = 0;
+  SEC_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= st) active = i;
+  });
+  SB_LINKS.forEach((l, i) => l.classList.toggle('active', i === active));
+}, { passive: true });
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+buildS1();
+buildS3();
+</script>
+</body>
+</html>

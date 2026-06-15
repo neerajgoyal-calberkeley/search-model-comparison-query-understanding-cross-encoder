@@ -1,0 +1,2 @@
+# Day 6 adds to requirements_day4.txt (sentence-transformers, faiss-cpu, rank-bm25, fastapi, uvicorn)
+anthropic>=0.30.0
